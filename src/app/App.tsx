@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback, createContext, useContext } from "react";
 import { motion, useInView } from "motion/react";
 import {
   Github,
@@ -18,7 +18,9 @@ import {
   Apple,
   X,
   Cpu,
-  Wrench,
+  Globe,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -40,9 +42,79 @@ interface Project {
   tags: string[];
 }
 
+type ThemeMode = "light" | "dark";
+
+const ThemeContext = createContext<{ theme: ThemeMode; toggleTheme: () => void }>({
+  theme: "light",
+  toggleTheme: () => undefined,
+});
+
+function useTheme() {
+  return useContext(ThemeContext);
+}
+
+/** Convert hex / CSS color + alpha into a usable CSS color (supports theme CSS vars). */
+function withAlpha(color: string, alpha: number): string {
+  const pct = Math.max(0, Math.min(100, Math.round(alpha * 100)));
+  if (color.startsWith("var(") || color.startsWith("rgb") || color === "transparent") {
+    return `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+  }
+  if (color.startsWith("#") && (color.length === 7 || color.length === 4)) {
+    const hex = color.length === 4
+      ? `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`
+      : color;
+    const a = Math.round(alpha * 255).toString(16).padStart(2, "0");
+    return `${hex}${a}`;
+  }
+  return color;
+}
+
+/** Light-mode accents stay readable on pale surfaces; dark keeps neon brand hues. */
+const LIGHT_ACCENTS: Record<string, string> = {
+  "#4AFFD4": "#0F766E",
+  "#7B61FF": "#5B45D1",
+  "#FF6B6B": "#E11D48",
+  "#FFD166": "#B45309",
+};
+
+function useResolvedAccent(accent: string) {
+  const { theme } = useTheme();
+  if (theme === "light") return LIGHT_ACCENTS[accent] ?? accent;
+  return accent;
+}
+
+function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    if (typeof document !== "undefined" && document.documentElement.classList.contains("dark")) {
+      return "dark";
+    }
+    return "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      /* ignore */
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => (current === "light" ? "dark" : "light"));
+  }, []);
+
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
 const CONTACT_EMAIL = "hamza05sultan@gmail.com";
 const GITHUB_URL = "https://github.com/hamziCodes";
 const LINKEDIN_URL = "https://www.linkedin.com/in/hamzasultan-dev/";
+const VERTEX_URL = "https://vertexdevstudio.tech";
 const PHONE_NUMBER = "+92 320 2929511";
 const WHATSAPP_URL = "https://wa.me/923202929511";
 
@@ -52,58 +124,75 @@ const WHATSAPP_URL = "https://wa.me/923202929511";
 const FEATURED_PROJECTS: Project[] = [
   {
     number: "01",
-    title: "VertexClassify",
-    subtitle: "NLP · iOS · ML Pipeline",
-    tags: ["NLP", "iOS", "Academic"],
+    title: "VERTEX/khata",
+    subtitle: "Python · RAG · AI Voice · Architecture",
+    tags: ["Python", "RAG", "AI Voice", "Architecture"],
     pitch:
-      "End-to-end ML pipeline that classifies Software Requirement Specifications into Functional, Non-Functional, and Outlier categories — deployed as a fully functional iOS application.",
-    stack: ["Python", "Scikit-learn", "TensorFlow", "FastAPI", "CoreML", "iOS"],
+      "An AI voice-first automated ledger agent targeting micro-retailers (BSCS Final Year Project). Formulated system architecture and domain-specific RAG design to handle nuanced voice-based accounting queries.",
+    stack: ["Python", "RAG", "AI Voice", "Architecture"],
     metrics: [
-      { label: "Accuracy", value: "94.2%" },
-      { label: "F1 Score", value: "0.91" },
-      { label: "Platform", value: "iOS" },
-      { label: "Status", value: "Prototype" },
+      { label: "Focus", value: "Voice Ledger" },
+      { label: "Domain", value: "Micro-Retail" },
+      { label: "Type", value: "FYP" },
+      { label: "Status", value: "Active" },
     ],
-    pipeline: ["Requirement Input", "Split Into Items", "Outlier Gate", "Text Cleaning + TF-IDF", "FR/NFR + NFR Models", "Grouped Result"],
+    pipeline: ["Voice Input", "Domain RAG", "Ledger Reasoning", "Accounting Query", "Spoken Result"],
     accent: "#4AFFD4",
-    github: "https://github.com/hamziCodes/IDS_PROJECT-SRS_CLASSIFICATION",
-    live: "https://vertexclassifyweb.vercel.app/",
   },
   {
     number: "02",
-    title: "Spice Hut - Full-Stack Multi-Platform Suite",
-    subtitle: "Full-Stack · Commercial · Production",
-    tags: ["Full-Stack", "Commercial", "B2B2C"],
+    title: "Bilingual AI Voice Agent",
+    subtitle: "WebSockets · LLMs · STT · TTS · VAD",
+    tags: ["WebSockets", "LLMs", "STT", "TTS", "VAD"],
     pitch:
-      "Commercial-grade, multi-platform digital ordering and restaurant management ecosystem — POS system, customer ordering app, and public website — deployed for a live food chain in Canada.",
-    stack: ["React", "Flutter", "Node.js", "Firebase", "MySQL"],
+      "A production-ready, bilingual (Minglish/Urdu) AI voice agent integrating high-speed WebSockets, LLMs, and Silero VAD for ultra-low latency, interruption-tolerant human-AI conversations.",
+    stack: ["WebSockets", "LLMs", "STT", "TTS", "VAD"],
     metrics: [
-      { label: "Platforms", value: "3" },
-      { label: "Status", value: "Live" },
-      { label: "Market", value: "Canada" },
-      { label: "Type", value: "B2B2C" },
+      { label: "Languages", value: "2" },
+      { label: "Latency", value: "Low" },
+      { label: "VAD", value: "Silero" },
+      { label: "Status", value: "Active" },
     ],
-    pipeline: ["Mobile App", "POS System", "Web Portal", "Node API", "Database"],
+    pipeline: ["Audio Stream", "Silero VAD", "STT", "LLM Turn", "TTS Reply"],
     accent: "#7B61FF",
+  },
+  {
+    number: "03",
+    title: "Spice Hut Mobile Ecosystem",
+    subtitle: "Flutter · iOS · POS · AI-Assisted Dev",
+    tags: ["Flutter", "iOS", "POS", "AI-Assisted Dev"],
+    pitch:
+      "A full-scale restaurant mobile application and POS ecosystem deployed to the Apple App Store for a commercial food chain.",
+    stack: ["Flutter", "iOS", "POS", "AI-Assisted Dev"],
+    metrics: [
+      { label: "Platform", value: "iOS" },
+      { label: "Scope", value: "App + POS" },
+      { label: "Type", value: "Commercial" },
+      { label: "Status", value: "Completed" },
+    ],
+    pipeline: ["Mobile App", "POS System", "Ordering Flow", "Backend Sync", "App Store"],
+    accent: "#FF6B6B",
     appStore: "https://apps.apple.com/pk/app/spice-hut/id6759828497",
     live: "https://spicehutcanada.com/",
   },
   {
-    number: "03",
-    title: "Food Image Classifier",
-    subtitle: "Computer Vision · Deep Learning · Transfer Learning",
-    tags: ["CV", "Deep Learning", "Transfer Learning"],
+    number: "04",
+    title: "Vertex Classify / Vertex IDS",
+    subtitle: "Python · FastAPI · NLP · Flutter",
+    tags: ["Python", "FastAPI", "NLP", "Flutter"],
     pitch:
-      "Deep learning project for automated detection and classification of food items from raw images using CNN architectures and transfer learning for robust visual recognition.",
-    stack: ["Python", "PyTorch", "OpenCV", "ResNet-50", "CNN"],
+      "An end-to-end ML pipeline using TF-IDF and Logistic Regression to classify Software Requirement Specifications, deployed with a scalable FastAPI backend and a cross-platform iOS app.",
+    stack: ["Python", "FastAPI", "NLP", "Flutter"],
     metrics: [
-      { label: "Test Accuracy", value: "89.7%" },
-      { label: "Classes", value: "101" },
-      { label: "Architecture", value: "ResNet-50" },
-      { label: "Inference", value: "45ms" },
+      { label: "Models", value: "TF-IDF + LR" },
+      { label: "Backend", value: "FastAPI" },
+      { label: "Client", value: "Flutter" },
+      { label: "Status", value: "Completed" },
     ],
-    pipeline: ["Image Input", "Preprocess", "ResNet-50", "Softmax", "Label Out"],
-    accent: "#FF6B6B",
+    pipeline: ["SRS Input", "Text Cleaning", "TF-IDF", "Classification", "API + App"],
+    accent: "#FFD166",
+    github: "https://github.com/hamziCodes/IDS_PROJECT-SRS_CLASSIFICATION",
+    live: "https://vertexclassifyweb.vercel.app/",
   },
 ];
 
@@ -128,7 +217,9 @@ function GradientBorder({
   return (
     <div
       className={`relative p-px ${className}`}
-      style={{ background: `linear-gradient(135deg, ${from}80, ${via}50, ${to})` }}
+      style={{
+        background: `linear-gradient(135deg, ${withAlpha(from, 0.5)}, ${withAlpha(via, 0.31)}, ${to})`,
+      }}
     >
       {children}
     </div>
@@ -152,7 +243,7 @@ function CursorGlow({
       className="absolute inset-0 pointer-events-none transition-opacity duration-500"
       style={{
         opacity: hovered ? 1 : 0,
-        background: `radial-gradient(${size}px circle at ${mouse.x * 100}% ${mouse.y * 100}%, ${accent}14, transparent 55%)`,
+        background: `radial-gradient(${size}px circle at ${mouse.x * 100}% ${mouse.y * 100}%, ${withAlpha(accent, 0.08)}, transparent 55%)`,
       }}
     />
   );
@@ -188,14 +279,14 @@ function PipelineLoop({
   const loopNodes = [...nodes, ...nodes];
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="relative overflow-hidden min-w-0">
       <div
         className="absolute left-0 top-0 bottom-0 w-8 z-10 pointer-events-none"
-        style={{ background: "linear-gradient(to right, #090909, transparent)" }}
+        style={{ background: "linear-gradient(to right, var(--pipeline-fade), transparent)" }}
       />
       <div
         className="absolute right-0 top-0 bottom-0 w-8 z-10 pointer-events-none"
-        style={{ background: "linear-gradient(to left, #090909, transparent)" }}
+        style={{ background: "linear-gradient(to left, var(--pipeline-fade), transparent)" }}
       />
 
       <motion.div
@@ -207,11 +298,15 @@ function PipelineLoop({
           <div key={`${node}-${i}`} className="flex items-center flex-shrink-0">
             <div
               className={`${compact ? "px-2.5 py-1 text-[11px]" : "px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-xs"} border font-['DM_Mono'] whitespace-nowrap`}
-              style={{ borderColor: `${accent}35`, color: accent, backgroundColor: `${accent}09` }}
+              style={{
+                borderColor: withAlpha(accent, 0.21),
+                color: accent,
+                backgroundColor: withAlpha(accent, 0.04),
+              }}
             >
               {node}
             </div>
-            {i < loopNodes.length - 1 && <div className={`${compact ? "w-4" : "w-4 sm:w-6"} h-px bg-white/10 flex-shrink-0`} />}
+            {i < loopNodes.length - 1 && <div className={`${compact ? "w-4" : "w-4 sm:w-6"} h-px bg-[var(--border)] flex-shrink-0`} />}
           </div>
         ))}
       </motion.div>
@@ -226,7 +321,7 @@ export default function App() {
   const [typewriterText, setTypewriterText] = useState("");
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
-  const fullText = "I build intelligent systems and ship them.";
+  const fullText = "Full Stack AI Developer | Founder & CEO @ VERTEX/studio";
 
   useEffect(() => {
     let i = 0;
@@ -248,25 +343,27 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#090909] text-[#F0F0F0] overflow-x-hidden">
-      {/* Global layout flow: top nav -> landing -> content sections -> overlays */}
-      <Nav onResumeClick={openResumeModal} />
+    <ThemeProvider>
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] overflow-x-hidden transition-colors duration-300">
+        {/* Global layout flow: top nav -> landing -> content sections -> overlays */}
+        <Nav onResumeClick={openResumeModal} />
 
-      {/* Primary content sections */}
-      <HeroSection typewriterText={typewriterText} />
-      <AboutSection />
-      <FeaturedProjects onOpen={setActiveProject} />
-      <OtherProjects />
-      <SkillsCarousel />
-      <ExperienceSection />
-      <ContactSection />
+        {/* Primary content sections */}
+        <HeroSection typewriterText={typewriterText} />
+        <AboutSection />
+        <FeaturedProjects onOpen={setActiveProject} />
+        <OtherProjects />
+        <SkillsCarousel />
+        <ExperienceSection />
+        <ContactSection />
 
-      {/* Global overlays */}
-      {activeProject && (
-        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
-      )}
-      {resumeOpen && <ResumeModal onClose={() => setResumeOpen(false)} />}
-    </div>
+        {/* Global overlays */}
+        {activeProject && (
+          <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
+        )}
+        {resumeOpen && <ResumeModal onClose={() => setResumeOpen(false)} />}
+      </div>
+    </ThemeProvider>
   );
 }
 
@@ -276,6 +373,7 @@ export default function App() {
 function Nav({ onResumeClick }: { onResumeClick: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 20);
@@ -287,42 +385,60 @@ function Nav({ onResumeClick }: { onResumeClick: () => void }) {
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-      scrolled ? "bg-[#090909]/95 backdrop-blur-sm border-b border-white/5" : ""
+      scrolled ? "bg-[var(--nav-bg)] backdrop-blur-sm border-b border-[var(--border)]" : ""
     }`}>
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 md:px-16 h-14 sm:h-16 flex items-center justify-between">
-        <a href="#" className="font-['Syne'] font-extrabold text-white text-lg tracking-tight hover:text-[#4AFFD4] transition-colors">
-          hamza<span className="text-[#4AFFD4]">.</span>
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 md:px-16 h-14 sm:h-16 flex items-center justify-between gap-3 min-w-0">
+        <a href="#" className="font-['Syne'] font-extrabold text-[var(--fg)] text-lg tracking-tight hover:text-[var(--accent)] transition-colors shrink-0">
+          hamza<span className="text-[var(--accent)]">.</span>
         </a>
 
-        <div className="hidden md:flex items-center gap-6 lg:gap-8">
+        <div className="hidden md:flex items-center gap-5 lg:gap-8 min-w-0">
           {links.map((item, i) => (
             <a key={item} href={`#${item.toLowerCase()}`}
-              className="font-['DM_Mono'] text-xs text-[#888] hover:text-[#4AFFD4] transition-colors tracking-wider">
-              <span className="text-[#4AFFD4] mr-1">{String(i + 1).padStart(2, "0")}.</span>{item}
+              className="font-['DM_Mono'] text-xs text-[var(--fg-secondary)] hover:text-[var(--accent)] transition-colors tracking-wider whitespace-nowrap">
+              <span className="text-[var(--accent)] mr-1">{String(i + 1).padStart(2, "0")}.</span>{item}
             </a>
           ))}
-          <button type="button" onClick={onResumeClick} className="flex items-center gap-2 px-4 py-2 border border-[#4AFFD4] text-[#4AFFD4] font-['DM_Mono'] text-xs hover:bg-[#4AFFD4]/10 transition-colors">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            className="flex items-center justify-center w-9 h-9 border border-[var(--border)] text-[var(--fg-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-colors"
+          >
+            {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
+          <button type="button" onClick={onResumeClick} className="flex items-center gap-2 px-4 py-2 border border-[var(--accent)] text-[var(--accent)] font-['DM_Mono'] text-xs hover:bg-[var(--accent-soft-bg)] transition-colors">
             <FileDown className="w-3 h-3" />Resume
           </button>
         </div>
 
-        <button className="md:hidden flex flex-col gap-1.5 p-2 text-[#888]" onClick={() => setMobileOpen(!mobileOpen)}>
-          <span className={`block w-5 h-0.5 bg-current transition-all duration-300 origin-center ${mobileOpen ? "rotate-45 translate-y-2" : ""}`} />
-          <span className={`block w-5 h-0.5 bg-current transition-all duration-300 ${mobileOpen ? "opacity-0 scale-x-0" : ""}`} />
-          <span className={`block w-5 h-0.5 bg-current transition-all duration-300 origin-center ${mobileOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-        </button>
+        <div className="md:hidden flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            className="flex items-center justify-center w-9 h-9 border border-[var(--border)] text-[var(--fg-secondary)] hover:text-[var(--accent)] transition-colors"
+          >
+            {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
+          <button className="flex flex-col gap-1.5 p-2 text-[var(--fg-secondary)]" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu">
+            <span className={`block w-5 h-0.5 bg-current transition-all duration-300 origin-center ${mobileOpen ? "rotate-45 translate-y-2" : ""}`} />
+            <span className={`block w-5 h-0.5 bg-current transition-all duration-300 ${mobileOpen ? "opacity-0 scale-x-0" : ""}`} />
+            <span className={`block w-5 h-0.5 bg-current transition-all duration-300 origin-center ${mobileOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+          </button>
+        </div>
       </div>
 
-      <div className={`md:hidden overflow-hidden transition-all duration-300 ${mobileOpen ? "max-h-80 border-b border-white/5" : "max-h-0"}`}>
-        <div className="bg-[#090909] px-5 py-5 space-y-1">
+      <div className={`md:hidden overflow-hidden transition-all duration-300 ${mobileOpen ? "max-h-[28rem] border-b border-[var(--border)]" : "max-h-0"}`}>
+        <div className="bg-[var(--bg)] px-5 py-5 space-y-1">
           {links.map((item, i) => (
             <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-3 py-3 font-['DM_Mono'] text-sm text-[#888] hover:text-[#4AFFD4] transition-colors border-b border-white/4 last:border-0">
-              <span className="text-[#4AFFD4] text-xs">{String(i + 1).padStart(2, "0")}.</span>{item}
+              className="flex items-center gap-3 py-3 font-['DM_Mono'] text-sm text-[var(--fg-secondary)] hover:text-[var(--accent)] transition-colors border-b border-[var(--border)] last:border-0">
+              <span className="text-[var(--accent)] text-xs">{String(i + 1).padStart(2, "0")}.</span>{item}
             </a>
           ))}
           <div className="pt-3">
-            <button type="button" onClick={() => { setMobileOpen(false); onResumeClick(); }} className="flex items-center gap-2 px-4 py-2.5 border border-[#4AFFD4] text-[#4AFFD4] font-['DM_Mono'] text-xs hover:bg-[#4AFFD4]/10 transition-colors w-fit">
+            <button type="button" onClick={() => { setMobileOpen(false); onResumeClick(); }} className="flex items-center gap-2 px-4 py-2.5 border border-[var(--accent)] text-[var(--accent)] font-['DM_Mono'] text-xs hover:bg-[var(--accent-soft-bg)] transition-colors w-fit">
               <FileDown className="w-3 h-3" />Download Resume
             </button>
           </div>
@@ -357,30 +473,30 @@ function HeroSection({ typewriterText }: { typewriterText: string }) {
   return (
     <section id="hero" className="relative min-h-screen flex items-center pt-14 sm:pt-16 px-5 sm:px-8 md:px-16 lg:px-24">
       <div className="max-w-7xl w-full mx-auto">
-        <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 xl:gap-20 items-center py-16 lg:py-0">
+        <div className="grid lg:grid-cols-[1fr_minmax(28rem,1.15fr)] xl:grid-cols-[1fr_minmax(32rem,1.2fr)] gap-16 xl:gap-24 items-center py-16 lg:py-0">
 
           {/* ── Left column ── */}
-          <div className="space-y-6 sm:space-y-8">
+          <div className="space-y-6 sm:space-y-8 min-w-0 lg:pr-4 xl:pr-8">
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-              className="font-['Space_Mono'] text-[#4AFFD4] text-sm sm:text-base tracking-widest uppercase">
+              className="font-['Space_Mono'] text-[var(--accent)] text-sm sm:text-base tracking-widest uppercase">
               Hi, my name is
             </motion.div>
 
             {/* 3-line name */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.1 }}>
-              <h1 className="font-['Syne'] font-extrabold leading-[0.95] tracking-tight text-white">
-                <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] xl:text-[5.5rem]">Syed M.</span>
-                <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] xl:text-[5.5rem] text-[#4AFFD4]">Hamza</span>
-                <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] xl:text-[5.5rem]">Sultan</span>
+              <h1 className="font-['Syne'] font-extrabold leading-[0.95] tracking-tight text-[var(--fg)]">
+                <span className="block text-[clamp(2rem,10vw,5.5rem)] whitespace-nowrap">Syed M.</span>
+                <span className="block text-[clamp(2rem,10vw,5.5rem)] text-[var(--accent)]">Hamza</span>
+                <span className="block text-[clamp(2rem,10vw,5.5rem)]">Sultan</span>
               </h1>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
-              className="font-['DM_Mono'] text-base sm:text-lg text-[#888] min-h-[2rem] flex items-center">
-              {typewriterText}
+              className="font-['DM_Mono'] text-sm sm:text-base md:text-lg text-[var(--fg-secondary)] min-h-[2.5rem] sm:min-h-[2rem] flex items-start sm:items-center flex-wrap break-words max-w-full">
+              <span className="break-words">{typewriterText}</span>
               <motion.span
                 aria-hidden="true"
-                className="inline-block w-0.5 h-5 bg-[#4AFFD4] ml-1"
+                className="inline-block w-0.5 h-5 bg-[var(--accent-fill)] ml-1 shrink-0"
                 animate={{ opacity: [1, 0, 1] }}
                 transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
               />
@@ -388,32 +504,32 @@ function HeroSection({ typewriterText }: { typewriterText: string }) {
 
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }}
               className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <a href="#projects" className="flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-[#4AFFD4] text-[#090909] font-['DM_Mono'] text-xs sm:text-sm font-medium hover:bg-[#3de8c0] transition-colors">
+              <a href="#projects" className="flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-[var(--accent-fill)] text-[var(--accent-on-fill)] font-['DM_Mono'] text-xs sm:text-sm font-medium hover:bg-[var(--accent-fill-hover)] transition-colors">
                 View Work<ArrowRight className="w-3.5 h-3.5" />
               </a>
-              <a href="#contact" className="flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 border border-[#4AFFD4] text-[#4AFFD4] font-['DM_Mono'] text-xs sm:text-sm hover:bg-[#4AFFD4]/10 transition-colors">
+              <a href="#contact" className="flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 border border-[var(--accent)] text-[var(--accent)] font-['DM_Mono'] text-xs sm:text-sm hover:bg-[var(--accent-soft-bg)] transition-colors">
                 Get In Touch
               </a>
               <div className="flex items-center gap-4 pl-1 flex-wrap">
-                {[{ Icon: Github, href: GITHUB_URL }, { Icon: Linkedin, href: LINKEDIN_URL }, { Icon: Mail, href: `mailto:${CONTACT_EMAIL}` }].map(({ Icon, href }, i) => (
+                {[{ Icon: Github, href: GITHUB_URL }, { Icon: Linkedin, href: LINKEDIN_URL }, { Icon: Globe, href: VERTEX_URL }, { Icon: Mail, href: `mailto:${CONTACT_EMAIL}` }].map(({ Icon, href }, i) => (
                   <a key={i} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"
-                    className="text-[#555] hover:text-[#4AFFD4] transition-colors"><Icon className="w-5 h-5" /></a>
+                    className="text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"><Icon className="w-5 h-5" /></a>
                 ))}
                 <div ref={heroPhoneMenuRef} className="relative">
-                  <button type="button" onClick={() => setHeroPhoneMenuOpen((value) => !value)} className="text-[#555] hover:text-[#4AFFD4] transition-colors">
+                  <button type="button" onClick={() => setHeroPhoneMenuOpen((value) => !value)} className="text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors">
                     <Phone className="w-5 h-5" />
                   </button>
                   {heroPhoneMenuOpen && (
-                    <div className="absolute left-1/2 top-[calc(100%+0.75rem)] -translate-x-1/2 w-56 border border-white/8 bg-[#0d0d0d]/95 backdrop-blur-xl shadow-[0_18px_60px_rgba(0,0,0,0.55)] z-20">
-                      <button type="button" onClick={copyHeroPhoneNumber} className="w-full flex items-center gap-2 px-4 py-3 text-left text-[#bbb] hover:text-[#4AFFD4] hover:bg-[#4AFFD4]/5 transition-colors font-['DM_Mono'] text-[11px] border-b border-white/6">
+                    <div className="absolute left-1/2 top-[calc(100%+0.75rem)] -translate-x-1/2 w-56 border border-[var(--border-strong)] bg-[var(--surface-glass)] backdrop-blur-xl shadow-[0_18px_60px_rgba(0,0,0,0.55)] z-20">
+                      <button type="button" onClick={copyHeroPhoneNumber} className="w-full flex items-center gap-2 px-4 py-3 text-left text-[var(--fg-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft-bg)] transition-colors font-['DM_Mono'] text-[11px] border-b border-[var(--border)]">
                         <Copy className="w-3.5 h-3.5" />
                         <span>Copy Number</span>
                       </button>
-                      <a href={`tel:${PHONE_NUMBER.replace(/\s/g, "")}`} className="w-full flex items-center gap-2 px-4 py-3 text-[#bbb] hover:text-[#4AFFD4] hover:bg-[#4AFFD4]/5 transition-colors font-['DM_Mono'] text-[11px] border-b border-white/6">
+                      <a href={`tel:${PHONE_NUMBER.replace(/\s/g, "")}`} className="w-full flex items-center gap-2 px-4 py-3 text-[var(--fg-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft-bg)] transition-colors font-['DM_Mono'] text-[11px] border-b border-[var(--border)]">
                         <PhoneCall className="w-3.5 h-3.5" />
                         <span>Make a Phone Call</span>
                       </a>
-                      <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-2 px-4 py-3 text-[#bbb] hover:text-[#4AFFD4] hover:bg-[#4AFFD4]/5 transition-colors font-['DM_Mono'] text-[11px]">
+                      <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-2 px-4 py-3 text-[var(--fg-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft-bg)] transition-colors font-['DM_Mono'] text-[11px]">
                         <MessageCircle className="w-3.5 h-3.5" />
                         <span>Drop a WhatsApp Message</span>
                       </a>
@@ -429,7 +545,7 @@ function HeroSection({ typewriterText }: { typewriterText: string }) {
             initial={{ opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.5 }}
-            className="hidden lg:block"
+            className="hidden lg:block w-full min-w-0"
           >
             <FloatingTerminal />
           </motion.div>
@@ -438,7 +554,7 @@ function HeroSection({ typewriterText }: { typewriterText: string }) {
 
       <motion.div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2"
         animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}>
-        <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5 text-[#4AFFD4]/40" />
+        <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent)]/40" />
       </motion.div>
     </section>
   );
@@ -449,56 +565,56 @@ function FloatingTerminal() {
     <motion.div
       animate={{ y: [0, -12, 0] }}
       transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-      className="relative"
+      className="relative w-full max-w-none"
     >
       {/* Drop shadow */}
-      <div className="absolute inset-0 translate-y-4 bg-[#4AFFD4]/10 blur-2xl rounded-none" />
+      <div className="absolute inset-0 translate-y-4 bg-[var(--accent-fill)]/10 blur-2xl rounded-none" />
       {/* Gradient border */}
-      <GradientBorder from="#4AFFD4" via="#7B61FF" to="#7B61FF00">
+      <GradientBorder from="#4AFFD4" via="#7B61FF" to="transparent">
         {/* Terminal inner */}
         <div
           className="relative overflow-hidden"
           style={{
-            background: "radial-gradient(ellipse at top right, rgba(74,255,212,0.06) 0%, transparent 60%), radial-gradient(ellipse at bottom left, rgba(123,97,255,0.06) 0%, transparent 60%), #0d0d0d",
+            background: "radial-gradient(ellipse at top right, var(--terminal-rad-a) 0%, transparent 60%), radial-gradient(ellipse at bottom left, var(--terminal-rad-b) 0%, transparent 60%), var(--surface)",
           }}
         >
           {/* Dot grid */}
-          <div className="absolute inset-0 opacity-30"
-            style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
+          <div className="absolute inset-0 opacity-40"
+            style={{ backgroundImage: "radial-gradient(circle, var(--terminal-dot-grid) 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
 
           {/* Window chrome */}
-          <div className="relative flex items-center gap-2 px-4 py-3 border-b border-white/6">
+          <div className="relative flex items-center gap-2 px-4 py-3 border-b border-[var(--border)]">
             <div className="flex gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-[#FF6B6B]/60" />
-              <div className="w-3 h-3 rounded-full bg-[#FFD166]/60" />
-              <div className="w-3 h-3 rounded-full bg-[#4AFFD4]/60" />
+              <div className="w-3 h-3 rounded-full bg-[var(--accent-3)]/60" />
+              <div className="w-3 h-3 rounded-full bg-[var(--accent-4)]/60" />
+              <div className="w-3 h-3 rounded-full bg-[var(--accent-fill)]/60" />
             </div>
-            <span className="ml-2 font-['DM_Mono'] text-xs text-[#333]">hamza.config.js</span>
+            <span className="ml-2 font-['DM_Mono'] text-xs text-[var(--fg-faint)]">hamza.config.js</span>
           </div>
 
           {/* Code body */}
-          <div className="relative p-6 sm:p-7 font-['DM_Mono'] text-sm leading-7">
-            <div><span className="text-[#7B61FF]">const </span><span className="text-[#4AFFD4]">hamza</span><span className="text-[#666]"> = </span><span className="text-[#888]">{"{"}</span></div>
+          <div className="relative p-6 sm:p-8 xl:p-9 font-['DM_Mono'] text-sm sm:text-[15px] leading-7 xl:leading-8">
+            <div><span className="text-[var(--accent-2)]">const </span><span className="text-[var(--accent)]">hamza</span><span className="text-[var(--code-punct)]"> = </span><span className="text-[var(--fg-secondary)]">{"{"}</span></div>
             <div className="pl-5 space-y-0.5">
-              <CL k="role" v={`"AI Engineer & Data Scientist"`} />
+              <CL k="role" v={`"Full Stack AI Developer"`} />
+              <CL k="company" v={`"Founder & CEO @ VERTEX/studio"`} />
               <CL k="university" v={`"Bahria University"`} />
-              <div><span className="text-[#fff]">semester</span><span className="text-[#666]">: </span><span className="text-[#FFB36B]">6</span><span className="text-[#666]">,</span></div>
-              <div><span className="text-[#fff]">shipped</span><span className="text-[#666]">: [</span></div>
+              <div><span className="text-[var(--code-key)]">shipped</span><span className="text-[var(--code-punct)]">: [</span></div>
               <div className="pl-5 space-y-0.5">
-                {[`"VertexClassify - iOS NLP App"`, `"Spice Hut - Production Apps + Website"`, `"Fool Classifier ML Model"`].map((v, i, a) => (
-                  <div key={i}><span className="text-[#FFB36B]">{v}</span>{i < a.length - 1 && <span className="text-[#666]">,</span>}</div>
+                {[`"VERTEX/khata - Voice Ledger Agent"`, `"Bilingual AI Voice Agent"`, `"Spice Hut - App Store Ecosystem"`].map((v, i, a) => (
+                  <div key={i}><span className="text-[var(--accent-code)]">{v}</span>{i < a.length - 1 && <span className="text-[var(--code-punct)]">,</span>}</div>
                 ))}
               </div>
-              <div><span className="text-[#666]">],</span></div>
-              <CL k="openTo" v={`"Internships & Collabs"`} last />
+              <div><span className="text-[var(--code-punct)]">],</span></div>
+              <CL k="openTo" v={`"Collaborations & Impact Work"`} last />
             </div>
-            <div><span className="text-[#888]">{"}"}</span></div>
+            <div><span className="text-[var(--fg-secondary)]">{"}"}</span></div>
             <div className="pt-4 space-y-1">
-              <div><span className="text-[#444]">// </span><span className="text-[#4AFFD4]/50">currently building Vertex Solutions</span></div>
+              <div><span className="text-[var(--fg-subtle)]">// </span><span className="text-[var(--accent)]/50">currently building VERTEX/studio</span></div>
               <div className="flex items-center gap-1 flex-wrap">
-                <span className="text-[#444]">// </span>
-                <span className="text-[#4AFFD4]/50">Kult Agency loading</span>
-                <span className="inline-flex items-center gap-0.5 text-[#4AFFD4]/50" aria-hidden="true">
+                <span className="text-[var(--fg-subtle)]">// </span>
+                <span className="text-[var(--accent)]/50">low-latency AI voice architectures</span>
+                <span className="inline-flex items-center gap-0.5 text-[var(--accent)]/50" aria-hidden="true">
                   <motion.span animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}>.</motion.span>
                   <motion.span animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut", delay: 0.15 }}>.</motion.span>
                   <motion.span animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}>.</motion.span>
@@ -515,10 +631,10 @@ function FloatingTerminal() {
 function CL({ k, v, last }: { k: string; v: string; last?: boolean }) {
   return (
     <div>
-      <span className="text-[#fff]">{k}</span>
-      <span className="text-[#666]">: </span>
-      <span className="text-[#FFB36B]">{v}</span>
-      {!last && <span className="text-[#666]">,</span>}
+      <span className="text-[var(--code-key)]">{k}</span>
+      <span className="text-[var(--code-punct)]">: </span>
+      <span className="text-[var(--accent-code)]">{v}</span>
+      {!last && <span className="text-[var(--code-punct)]">,</span>}
     </div>
   );
 }
@@ -530,7 +646,7 @@ function AboutSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
-  const learningItems = ["Deep Learning", "MLOps", "LLMs", "RAG Systems", "Data Engineering", "Advanced ML Architectures"];
+  const learningItems = ["LLMs", "RAG Systems", "Voice AI", "STT/TTS Pipelines", "VAD", "Responsible AI"];
 
   return (
     <section id="about" ref={ref} className="py-20 sm:py-32 px-5 sm:px-8 md:px-16 lg:px-24">
@@ -538,47 +654,47 @@ function AboutSection() {
         {/* Section label */}
         <motion.div initial={{ opacity: 0, x: -16 }} animate={isInView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.5 }}
           className="mb-8 sm:mb-12">
-          <div className="font-['Space_Mono'] text-xs text-[#4AFFD4] uppercase tracking-widest flex items-center gap-3 mb-2">
-            <span>01.</span><div className="flex-1 h-px bg-white/5" />
+          <div className="font-['Space_Mono'] text-xs text-[var(--accent)] uppercase tracking-widest flex items-center gap-3 mb-2">
+            <span>01.</span><div className="flex-1 h-px bg-[var(--grid-line)]" />
           </div>
-          <div className="font-['Syne'] font-extrabold text-[60px] sm:text-[80px] leading-none select-none" style={{ color: 'rgba(255,255,255,0.28)' }}>About</div>
+          <div className="font-['Syne'] font-extrabold text-[60px] sm:text-[80px] leading-none select-none" style={{ color: "var(--section-watermark)" }}>About</div>
         </motion.div>
 
         {/* Two-column layout — stacks naturally on mobile */}
         <div className="flex flex-col lg:flex-row gap-10 lg:gap-16">
           {/* Body text — always flows below heading */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex-1 space-y-4 sm:space-y-5 font-['DM_Mono'] text-sm sm:text-[15px] text-[#cfcfcf] leading-7">
+            className="flex-1 space-y-4 sm:space-y-5 font-['DM_Mono'] text-sm sm:text-[15px] text-[#14120b] dark:text-[var(--fg-body)] leading-7">
             <p>
-              6th-semester BSCS student at Bahria University Islamabad, specializing in Data Science and Machine Learning. My work sits at the intersection of applied AI, full-stack engineering, and product deployment — I don't stop at model training; I ship.
+              Innovative Full Stack AI Developer specializing in scalable web, mobile, and low-latency AI voice architectures. I build production systems that connect modern LLMs with real-world products — from bilingual conversational agents to end-to-end digital platforms.
             </p>
             <p>
-              Learning style is project-driven: build systems, experiment with technologies, solve real problems, iterate. This has produced an uncommon combination for a student at this level — NLP pipelines, iOS deployment, production SaaS, and startup-grade client work, all before graduating.
+              Founder & CEO of VERTEX/studio, passionate about leveraging cutting-edge LLMs and responsible AI to build high-impact digital ecosystems for B2B clients and ambitious product ideas.
             </p>
             <p>
-              Core interests span NLP & text classification, computer vision, intelligent application architecture, end-to-end ML pipelines, and modern frontend development with immersive interactions.
+              My work spans full-stack engineering, AI voice pipelines (STT/TTS/VAD), and shipping polished web and mobile experiences that move from prototype to production.
             </p>
           </motion.div>
 
           {/* Sidebar: education card + ticker */}
           <div className="lg:w-80 xl:w-96 space-y-6 sm:space-y-7 flex-shrink-0">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.2 }}>
-              <div className="border border-white/6 bg-[#111] p-5 flex items-start gap-4">
-                <div className="w-px self-stretch bg-[#4AFFD4] min-h-[2.5rem] flex-shrink-0" />
+              <div className="border border-[var(--border)] bg-[var(--surface-2)] p-5 flex items-start gap-4">
+                <div className="w-px self-stretch bg-[var(--accent-fill)] min-h-[2.5rem] flex-shrink-0" />
                 <div>
-                  <div className="font-['Space_Mono'] text-[10px] text-[#4AFFD4] uppercase tracking-widest mb-1">Education</div>
-                  <div className="font-['DM_Mono'] text-sm text-white">BS Computer Science · Bahria University Islamabad</div>
-                  <div className="font-['DM_Mono'] text-xs text-[#555] mt-0.5">6th Semester · Data Science & ML Track</div>
+                  <div className="font-['Space_Mono'] text-[10px] text-[var(--accent)] uppercase tracking-widest mb-1">Education</div>
+                  <div className="font-['DM_Mono'] text-sm text-[var(--fg)]">BS Computer Science · Bahria University Islamabad</div>
+                  <div className="font-['DM_Mono'] text-xs text-[var(--fg-muted)] mt-0.5">Full Stack AI · Web, Mobile & Voice Systems</div>
                 </div>
               </div>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.3 }}>
-              <div className="font-['Space_Mono'] text-[10px] text-[#555] uppercase tracking-widest mb-3">Currently Learning</div>
+              <div className="font-['Space_Mono'] text-[10px] text-[var(--fg-muted)] uppercase tracking-widest mb-3">Currently Learning</div>
               <div className="overflow-hidden">
                 <motion.div className="flex gap-3 w-max" animate={{ x: ["0%", "-50%"] }} transition={{ duration: 18, repeat: Infinity, ease: "linear" }}>
                   {[...learningItems, ...learningItems].map((item, i) => (
-                    <div key={i} className="px-3 py-1.5 border border-white/6 bg-[#111] font-['DM_Mono'] text-xs text-[#555] whitespace-nowrap hover:border-[#4AFFD4]/40 hover:text-[#4AFFD4] transition-colors cursor-default">
+                    <div key={i} className="px-3 py-1.5 border border-[var(--border)] bg-[var(--surface-2)] font-['DM_Mono'] text-xs text-[var(--fg-muted)] whitespace-nowrap hover:border-[var(--accent)]/40 hover:text-[var(--accent)] transition-colors cursor-default">
                       {item}
                     </div>
                   ))}
@@ -599,8 +715,8 @@ function FeaturedProjects({ onOpen }: { onOpen: (p: Project) => void }) {
   return (
     <section id="projects" className="py-20 sm:py-32 px-5 sm:px-8 md:px-16 lg:px-24">
       <div className="max-w-6xl mx-auto">
-        <div className="font-['Space_Mono'] text-xs text-[#4AFFD4] uppercase tracking-widest flex items-center gap-3 mb-12 sm:mb-20">
-          <span>02.</span><span>Featured Projects</span><div className="flex-1 h-px bg-white/5" />
+        <div className="font-['Space_Mono'] text-xs text-[var(--accent)] uppercase tracking-widest flex items-center gap-3 mb-12 sm:mb-20">
+          <span>02.</span><span>Featured Projects</span><div className="flex-1 h-px bg-[var(--grid-line)]" />
         </div>
         <div className="space-y-px">
           {FEATURED_PROJECTS.map((p, i) => (
@@ -616,6 +732,7 @@ function ProjectRow({ project, index, onOpen }: { project: Project; index: numbe
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
   const track = useMouseTrack();
+  const accent = useResolvedAccent(project.accent);
 
   const tiltX = track.hovered ? (track.mouse.y - 0.5) * -4 : 0;
   const tiltY = track.hovered ? (track.mouse.x - 0.5) * 4 : 0;
@@ -632,13 +749,13 @@ function ProjectRow({ project, index, onOpen }: { project: Project; index: numbe
         onMouseMove={track.onMove}
         onMouseEnter={track.onEnter}
         onMouseLeave={track.onLeave}
-        className="relative group border border-white/6 bg-[#0d0d0d] overflow-hidden"
+        className="relative group border border-[var(--border)] bg-[var(--surface)] overflow-hidden"
         style={{
           transform: `perspective(1200px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
           transition: track.hovered ? "transform 0.12s ease" : "transform 0.5s ease",
         }}
       >
-        <CursorGlow mouse={track.mouse} hovered={track.hovered} accent={project.accent} size={600} />
+        <CursorGlow mouse={track.mouse} hovered={track.hovered} accent={accent} size={600} />
 
         <div className="relative z-10 grid lg:grid-cols-12">
           {/* Visual panel */}
@@ -646,17 +763,17 @@ function ProjectRow({ project, index, onOpen }: { project: Project; index: numbe
             initial={{ opacity: 0, x: -20 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: index * 0.12 + 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4 relative min-h-[160px] sm:min-h-[200px] lg:min-h-[280px] overflow-hidden border-b border-white/6 lg:border-b-0"
-            style={{ background: `radial-gradient(ellipse at 30% 50%, ${project.accent}14 0%, transparent 70%)` }}
+            className="lg:col-span-4 relative min-h-[160px] sm:min-h-[200px] lg:min-h-[280px] overflow-hidden border-b border-[var(--border)] lg:border-b-0"
+            style={{ background: `radial-gradient(ellipse at 30% 50%, ${withAlpha(accent, 0.08)} 0%, transparent 70%)` }}
           >
             <div className="absolute inset-0 opacity-25"
-              style={{ backgroundImage: `radial-gradient(circle, ${project.accent}35 1px, transparent 1px)`, backgroundSize: "22px 22px" }} />
+              style={{ backgroundImage: `radial-gradient(circle, ${withAlpha(accent, 0.21)} 1px, transparent 1px)`, backgroundSize: "22px 22px" }} />
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="font-['Syne'] font-extrabold text-[80px] sm:text-[100px] leading-none select-none transition-transform duration-500 group-hover:scale-105"
-                style={{ color: `${project.accent}14` }}>{project.number}</div>
+                style={{ color: withAlpha(accent, 0.12) }}>{project.number}</div>
             </div>
             <div className="absolute bottom-4 sm:bottom-6 left-4 sm:left-6">
-              <div className="font-['Space_Mono'] text-[9px] sm:text-[10px] uppercase tracking-widest" style={{ color: project.accent }}>
+              <div className="font-['Space_Mono'] text-[9px] sm:text-[10px] uppercase tracking-widest" style={{ color: accent }}>
                 {project.subtitle}
               </div>
             </div>
@@ -667,36 +784,36 @@ function ProjectRow({ project, index, onOpen }: { project: Project; index: numbe
             initial={{ opacity: 0, x: 20 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: index * 0.12 + 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-8 p-5 sm:p-7 lg:p-10 lg:border-l border-white/6 min-w-0 w-full"
+            className="lg:col-span-8 p-5 sm:p-7 lg:p-10 lg:border-l border-[var(--border)] min-w-0 w-full"
           >
-            <div className="flex items-start justify-between mb-3 sm:mb-4">
-              <h3 className="font-['Syne'] font-extrabold text-xl sm:text-2xl md:text-3xl text-white leading-tight">
+            <div className="flex items-start justify-between mb-3 sm:mb-4 gap-3">
+              <h3 className="font-['Syne'] font-extrabold text-xl sm:text-2xl md:text-3xl text-[var(--fg)] leading-tight break-words min-w-0">
                 {project.title}
               </h3>
               <button onClick={() => onOpen(project)}
-                className="p-2 text-[#333] hover:text-[#4AFFD4] transition-colors flex-shrink-0 ml-3 border border-transparent hover:border-white/10">
-                <ExternalLink className="w-4 h-4" style={{ color: track.hovered ? project.accent : undefined }} />
+                className="p-2 text-[var(--fg-faint)] hover:text-[var(--accent)] transition-colors flex-shrink-0 border border-transparent hover:border-[var(--border-strong)]">
+                <ExternalLink className="w-4 h-4" style={{ color: track.hovered ? accent : undefined }} />
               </button>
             </div>
 
-            <p className="font-['DM_Mono'] text-xs sm:text-sm text-[#888] leading-6 mb-5 sm:mb-6">{project.pitch}</p>
+            <p className="font-['DM_Mono'] text-xs sm:text-sm text-[var(--fg-secondary)] leading-6 mb-5 sm:mb-6">{project.pitch}</p>
 
             {/* Metrics */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-px mb-5 sm:mb-6 border border-white/6 bg-white/4 w-full">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-px mb-5 sm:mb-6 border border-[var(--border)] bg-[var(--grid-line)] w-full">
               {project.metrics.map((m, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ duration: 0.4, delay: index * 0.12 + 0.3 + i * 0.06 }}
-                  className="p-3 sm:p-3.5 bg-[#090909]">
-                  <div className="font-['Syne'] font-extrabold text-base sm:text-lg text-white transition-colors duration-300"
-                    style={{ color: track.hovered ? project.accent : "white" }}>{m.value}</div>
-                  <div className="font-['DM_Mono'] text-[9px] sm:text-[10px] text-[#555] uppercase tracking-wider mt-0.5">{m.label}</div>
+                  className="p-3 sm:p-3.5 bg-[var(--bg)] min-w-0">
+                  <div className="font-['Syne'] font-extrabold text-base sm:text-lg text-[var(--fg)] transition-colors duration-300 break-words"
+                    style={{ color: track.hovered ? accent : "var(--fg)" }}>{m.value}</div>
+                  <div className="font-['DM_Mono'] text-[9px] sm:text-[10px] text-[var(--fg-muted)] uppercase tracking-wider mt-0.5">{m.label}</div>
                 </motion.div>
               ))}
             </div>
 
             {/* Pipeline */}
-            <div className="mb-5 sm:mb-6 w-full">
-              <PipelineLoop nodes={project.pipeline} accent={project.accent} />
+            <div className="mb-5 sm:mb-6 w-full min-w-0">
+              <PipelineLoop nodes={project.pipeline} accent={accent} />
             </div>
           </motion.div>
         </div>
@@ -709,6 +826,8 @@ function ProjectRow({ project, index, onOpen }: { project: Project; index: numbe
    PROJECT MODAL
 ═══════════════════════════════════════════════════════════════════ */
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  const accent = useResolvedAccent(project.accent);
+
   useEffect(() => {
     const fn = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", fn);
@@ -716,10 +835,10 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
       {/* Backdrop */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}
-        className="absolute inset-0 bg-[#090909]/85 backdrop-blur-md" onClick={onClose} />
+        className="absolute inset-0 bg-[var(--overlay)] backdrop-blur-md" onClick={onClose} />
 
       {/* Modal panel */}
       <motion.div
@@ -727,41 +846,41 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto"
-        style={{ boxShadow: `0 40px 80px rgba(0,0,0,0.6), 0 0 60px ${project.accent}18` }}
+        style={{ boxShadow: `var(--shadow-card), 0 0 60px ${withAlpha(accent, 0.1)}` }}
       >
-        <GradientBorder from={project.accent} via="#7B61FF" to="#7B61FF00">
-          <div className="bg-[#0d0d0d]"
-            style={{ background: `radial-gradient(ellipse at top right, ${project.accent}08 0%, transparent 50%), #0d0d0d` }}>
+        <GradientBorder from={accent} via="#7B61FF" to="transparent">
+          <div
+            style={{ background: `radial-gradient(ellipse at top right, ${withAlpha(accent, 0.03)} 0%, transparent 50%), var(--surface)` }}>
 
             {/* Header */}
-            <div className="flex items-start justify-between p-5 sm:p-6 border-b border-white/6">
-              <div>
+            <div className="flex items-start justify-between p-5 sm:p-6 border-b border-[var(--border)] gap-3">
+              <div className="min-w-0">
                 <div className="flex flex-wrap gap-2 mb-2">
                   {project.tags.map((tag, i) => (
                     <span key={i} className="px-2 py-0.5 border font-['Space_Mono'] text-[9px] uppercase tracking-widest"
-                      style={{ borderColor: `${project.accent}40`, color: project.accent, backgroundColor: `${project.accent}10` }}>
+                      style={{ borderColor: withAlpha(accent, 0.25), color: accent, backgroundColor: withAlpha(accent, 0.06) }}>
                       {tag}
                     </span>
                   ))}
                 </div>
-                <h2 className="font-['Syne'] font-extrabold text-2xl sm:text-3xl text-white">{project.title}</h2>
-                <p className="font-['DM_Mono'] text-xs text-[#555] mt-1">{project.subtitle}</p>
+                <h2 className="font-['Syne'] font-extrabold text-2xl sm:text-3xl text-[var(--fg)] break-words">{project.title}</h2>
+                <p className="font-['DM_Mono'] text-xs text-[var(--fg-muted)] mt-1">{project.subtitle}</p>
               </div>
-              <button onClick={onClose} className="p-2 text-[#444] hover:text-white transition-colors border border-transparent hover:border-white/10 flex-shrink-0 ml-4">
+              <button onClick={onClose} className="p-2 text-[var(--fg-subtle)] hover:text-[var(--fg)] transition-colors border border-transparent hover:border-[var(--border-strong)] flex-shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Visual placeholder */}
-            <div className="mx-5 sm:mx-6 mt-5 sm:mt-6 relative h-44 sm:h-56 overflow-hidden border border-white/6"
-              style={{ background: `radial-gradient(ellipse at 30% 50%, ${project.accent}10 0%, transparent 70%)` }}>
+            <div className="mx-5 sm:mx-6 mt-5 sm:mt-6 relative h-44 sm:h-56 overflow-hidden border border-[var(--border)]"
+              style={{ background: `radial-gradient(ellipse at 30% 50%, ${withAlpha(accent, 0.06)} 0%, transparent 70%)` }}>
               <div className="absolute inset-0 opacity-20"
-                style={{ backgroundImage: `radial-gradient(circle, ${project.accent}40 1px, transparent 1px)`, backgroundSize: "20px 20px" }} />
+                style={{ backgroundImage: `radial-gradient(circle, ${withAlpha(accent, 0.25)} 1px, transparent 1px)`, backgroundSize: "20px 20px" }} />
               <div className="absolute inset-0 flex items-center justify-center">
                 <span className="font-['Syne'] font-extrabold text-[120px] leading-none select-none"
-                  style={{ color: `${project.accent}10` }}>{project.number}</span>
+                  style={{ color: withAlpha(accent, 0.08) }}>{project.number}</span>
               </div>
-              <div className="absolute bottom-3 left-4 font-['Space_Mono'] text-[10px] uppercase tracking-widest" style={{ color: project.accent }}>
+              <div className="absolute bottom-3 left-4 font-['Space_Mono'] text-[10px] uppercase tracking-widest" style={{ color: accent }}>
                 Project Preview
               </div>
             </div>
@@ -769,16 +888,16 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             {/* Body */}
             <div className="p-5 sm:p-6 space-y-6">
               {/* Description */}
-              <p className="font-['DM_Mono'] text-sm text-[#888] leading-6">{project.pitch}</p>
+              <p className="font-['DM_Mono'] text-sm text-[var(--fg-secondary)] leading-6">{project.pitch}</p>
 
               {/* Metrics */}
               <div>
-                <div className="font-['Space_Mono'] text-[10px] text-[#444] uppercase tracking-widest mb-3">Metrics</div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-px border border-white/6 bg-white/4">
+                <div className="font-['Space_Mono'] text-[10px] text-[var(--fg-subtle)] uppercase tracking-widest mb-3">Metrics</div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-px border border-[var(--border)] bg-[var(--grid-line)]">
                   {project.metrics.map((m, i) => (
-                    <div key={i} className="p-3 bg-[#090909]">
-                      <div className="font-['Syne'] font-extrabold text-lg" style={{ color: project.accent }}>{m.value}</div>
-                      <div className="font-['DM_Mono'] text-[9px] text-[#555] uppercase tracking-wider mt-0.5">{m.label}</div>
+                    <div key={i} className="p-3 bg-[var(--bg)] min-w-0">
+                      <div className="font-['Syne'] font-extrabold text-lg break-words" style={{ color: accent }}>{m.value}</div>
+                      <div className="font-['DM_Mono'] text-[9px] text-[var(--fg-muted)] uppercase tracking-wider mt-0.5">{m.label}</div>
                     </div>
                   ))}
                 </div>
@@ -786,40 +905,40 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
               {/* Tech Stack */}
               <div>
-                <div className="font-['Space_Mono'] text-[10px] text-[#444] uppercase tracking-widest mb-3">Tech Stack</div>
+                <div className="font-['Space_Mono'] text-[10px] text-[var(--fg-subtle)] uppercase tracking-widest mb-3">Tech Stack</div>
                 <div className="flex flex-wrap gap-2">
                   {project.stack.map((tech, i) => (
-                    <span key={i} className="px-3 py-1.5 border border-white/8 bg-[#111] font-['DM_Mono'] text-xs text-[#666]">{tech}</span>
+                    <span key={i} className="px-3 py-1.5 border border-[var(--border-strong)] bg-[var(--surface-2)] font-['DM_Mono'] text-xs text-[var(--code-punct)]">{tech}</span>
                   ))}
                 </div>
               </div>
 
               {/* Pipeline */}
               <div>
-                <div className="font-['Space_Mono'] text-[10px] text-[#444] uppercase tracking-widest mb-3">Architecture</div>
-                <PipelineLoop nodes={project.pipeline} accent={project.accent} compact />
+                <div className="font-['Space_Mono'] text-[10px] text-[var(--fg-subtle)] uppercase tracking-widest mb-3">Architecture</div>
+                <PipelineLoop nodes={project.pipeline} accent={accent} compact />
               </div>
 
               {/* Links */}
               <div className="flex flex-wrap gap-3 pt-2">
                 {project.appStore && (
                   <a href={project.appStore} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-5 py-2.5 border font-['DM_Mono'] text-xs hover:bg-white/5 transition-colors"
-                    style={{ borderColor: `${project.accent}50`, color: project.accent }}>
+                    className="flex items-center gap-2 px-5 py-2.5 border font-['DM_Mono'] text-xs hover:bg-[var(--grid-line)] transition-colors"
+                    style={{ borderColor: withAlpha(accent, 0.31), color: accent }}>
                     <Apple className="w-3.5 h-3.5" />App Download
                   </a>
                 )}
                 {project.live && (
                   <a href={project.live} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-5 py-2.5 border font-['DM_Mono'] text-xs hover:bg-white/5 transition-colors"
-                    style={{ borderColor: `${project.accent}50`, color: project.accent }}>
+                    className="flex items-center gap-2 px-5 py-2.5 border font-['DM_Mono'] text-xs hover:bg-[var(--grid-line)] transition-colors"
+                    style={{ borderColor: withAlpha(accent, 0.31), color: accent }}>
                     <ExternalLink className="w-3.5 h-3.5" />Live Website
                   </a>
                 )}
                 {project.github && (
                   <a href={project.github} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-5 py-2.5 border font-['DM_Mono'] text-xs hover:bg-white/5 transition-colors"
-                    style={{ borderColor: `${project.accent}50`, color: project.accent }}>
+                    className="flex items-center gap-2 px-5 py-2.5 border font-['DM_Mono'] text-xs hover:bg-[var(--grid-line)] transition-colors"
+                    style={{ borderColor: withAlpha(accent, 0.31), color: accent }}>
                     <Github className="w-3.5 h-3.5" />GitHub
                   </a>
                 )}
@@ -860,10 +979,10 @@ function OtherProjects() {
   return (
     <section ref={ref} className="py-16 sm:py-20 px-5 sm:px-8 md:px-16 lg:px-24">
       <div className="max-w-6xl mx-auto">
-        <div className="font-['Space_Mono'] text-xs text-[#4AFFD4] uppercase tracking-widest flex items-center gap-3 mb-10 sm:mb-12">
-          <span>03.</span><span>Other Projects</span><div className="flex-1 h-px bg-white/5" />
+        <div className="font-['Space_Mono'] text-xs text-[var(--accent)] uppercase tracking-widest flex items-center gap-3 mb-10 sm:mb-12">
+          <span>03.</span><span>Other Projects</span><div className="flex-1 h-px bg-[var(--grid-line)]" />
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--grid-line)]">
           {OTHER_PROJECTS.map((project, index) => (
             <OtherProjectCard key={index} project={project} index={index} isInView={isInView} />
           ))}
@@ -887,39 +1006,39 @@ function OtherProjectCard({ project, index, isInView }: { project: OtherProject;
         onMouseMove={track.onMove}
         onMouseEnter={track.onEnter}
         onMouseLeave={track.onLeave}
-        className="relative group transition-colors overflow-hidden h-full"
+        className="relative group transition-colors overflow-hidden h-full bg-[var(--surface)]"
         style={{
           background:
-            "radial-gradient(160% 120% at 12% -10%, rgba(74,255,212,0.14) 0%, rgba(74,255,212,0.02) 32%, rgba(11,11,11,1) 76%), linear-gradient(140deg, #121212 0%, #0d0d0d 55%, #0a0a0a 100%)",
+            "radial-gradient(160% 120% at 12% -10%, var(--card-rad-a) 0%, transparent 32%, var(--surface) 76%), linear-gradient(140deg, var(--surface-2) 0%, var(--surface) 55%, var(--bg) 100%)",
         }}
       >
         {/* Gradient border glow on hover */}
         <div className="absolute inset-0 pointer-events-none transition-opacity duration-500"
           style={{
             opacity: track.hovered ? 1 : 0,
-            background: `radial-gradient(420px circle at ${track.mouse.x * 100}% ${track.mouse.y * 100}%, rgba(74,255,212,0.14), transparent 62%)`,
+            background: `radial-gradient(420px circle at ${track.mouse.x * 100}% ${track.mouse.y * 100}%, var(--card-rad-a), transparent 62%)`,
           }} />
         {/* Hover top-border accent */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#4AFFD4]/60 to-transparent transition-opacity duration-500"
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/60 to-transparent transition-opacity duration-500"
           style={{ opacity: track.hovered ? 1 : 0 }} />
 
         <div className="relative z-10 p-5 sm:p-6 flex flex-col h-full min-h-[200px]">
           <div className="flex items-start justify-between mb-4">
-            <span className="font-['Space_Mono'] text-[9px] text-[#444] uppercase tracking-widest border border-white/6 px-2 py-1">
+            <span className="font-['Space_Mono'] text-[9px] text-[var(--fg-subtle)] uppercase tracking-widest border border-[var(--border)] px-2 py-1">
               {project.type}
             </span>
           </div>
-          <h3 className="font-['Syne'] font-extrabold text-base sm:text-lg text-white mb-2 sm:mb-3">{project.title}</h3>
-          <p className="font-['DM_Mono'] text-xs text-[#555] leading-5 mb-4 sm:mb-5 flex-1">{project.description}</p>
+          <h3 className="font-['Syne'] font-extrabold text-base sm:text-lg text-[var(--fg)] mb-2 sm:mb-3">{project.title}</h3>
+          <p className="font-['DM_Mono'] text-xs text-[var(--fg-muted)] leading-5 mb-4 sm:mb-5 flex-1">{project.description}</p>
           <div className="flex flex-wrap gap-x-2 gap-y-1">
-            {project.stack.map((t, i) => <span key={i} className="font-['Space_Mono'] text-[10px] text-[#333]">{t}</span>)}
+            {project.stack.map((t, i) => <span key={i} className="font-['Space_Mono'] text-[10px] text-[var(--fg-faint)]">{t}</span>)}
           </div>
           {project.repo && (
             <a
               href={project.repo}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 self-start font-['Space_Mono'] text-[10px] uppercase tracking-widest text-[#4AFFD4] hover:text-white transition-colors"
+              className="mt-4 inline-flex items-center gap-2 self-start font-['Space_Mono'] text-[10px] uppercase tracking-widest text-[var(--accent)] hover:text-[var(--fg)] transition-colors"
             >
               <Github className="w-3 h-3" />
               Git Repo
@@ -936,28 +1055,28 @@ function OtherProjectCard({ project, index, isInView }: { project: OtherProject;
 ═══════════════════════════════════════════════════════════════════ */
 const SKILL_GROUPS = [
   {
-    title: "Machine Learning & AI",
-    Icon: Brain,
-    accent: "#4AFFD4",
-    skills: ["Python", "Scikit-learn", "TensorFlow", "PyTorch", "NLP", "Computer Vision", "Feature Engineering", "Transfer Learning", "RAG"],
-  },
-  {
-    title: "Development & Engineering",
+    title: "Languages",
     Icon: Code2,
+    accent: "#4AFFD4",
+    skills: ["Python", "C++", "SQL (MySQL, PostgreSQL)", "HTML/CSS", "JavaScript", "Dart"],
+  },
+  {
+    title: "AI/ML",
+    Icon: Brain,
     accent: "#7B61FF",
-    skills: ["React", "Flutter", "Swift", "Node.js", "FastAPI", "Firebase", "Supabase", "n8n", "Three.js"],
+    skills: ["LLMs", "Prompt Engineering", "NLP", "Machine Learning", "Scikit-learn", "Pandas", "Voice Activity Detection (VAD)"],
   },
   {
-    title: "CS Fundamentals",
-    Icon: Database,
+    title: "Backend & Voice",
+    Icon: Cpu,
     accent: "#FF6B6B",
-    skills: ["OOP", "DSA", "DBMS", "Compiler Construction", "Software Engineering", "HCI", "System Design"],
+    skills: ["WebSockets", "STT (Gladia, Groq)", "TTS (Uplift AI, ElevenLabs)", "FastAPI", "Node.js", "Express.js"],
   },
   {
-    title: "Tools & Workflow",
-    Icon: Wrench,
+    title: "Frameworks & Cloud",
+    Icon: Database,
     accent: "#FFD166",
-    skills: ["Git", "UI/UX Prototyping", "VS Code", "Cursor", "GitHub Copilot", "Claude", "Android Studio"],
+    skills: ["Flutter", "React Native", "React", "Streamlit", "Supabase", "Firebase", "AWS", "Docker", "Vercel", "Render", "n8n"],
   },
 ];
 
@@ -972,8 +1091,8 @@ function SkillsCarousel() {
     <section id="skills" ref={ref} className="py-20 sm:py-32">
       {/* Section header */}
       <div className="px-5 sm:px-8 md:px-16 lg:px-24 max-w-6xl mx-auto mb-12 sm:mb-16">
-        <div className="font-['Space_Mono'] text-xs text-[#4AFFD4] uppercase tracking-widest flex items-center gap-3">
-          <span>04.</span><span>Skills & Technologies</span><div className="flex-1 h-px bg-white/5" />
+        <div className="font-['Space_Mono'] text-xs text-[var(--accent)] uppercase tracking-widest flex items-center gap-3">
+          <span>04.</span><span>Skills & Technologies</span><div className="flex-1 h-px bg-[var(--grid-line)]" />
         </div>
       </div>
 
@@ -986,9 +1105,9 @@ function SkillsCarousel() {
       >
         {/* Fade edges */}
         <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-24 z-10 pointer-events-none"
-          style={{ background: "linear-gradient(to right, #090909, transparent)" }} />
+          style={{ background: "linear-gradient(to right, var(--pipeline-fade), transparent)" }} />
         <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-24 z-10 pointer-events-none"
-          style={{ background: "linear-gradient(to left, #090909, transparent)" }} />
+          style={{ background: "linear-gradient(to left, var(--pipeline-fade), transparent)" }} />
 
         <motion.div
           className="flex gap-4 sm:gap-5 w-max py-2"
@@ -1006,6 +1125,7 @@ function SkillsCarousel() {
 
 function SkillCard({ group }: { group: typeof SKILL_GROUPS[0] }) {
   const track = useMouseTrack();
+  const accent = useResolvedAccent(group.accent);
 
   return (
     <div
@@ -1013,32 +1133,32 @@ function SkillCard({ group }: { group: typeof SKILL_GROUPS[0] }) {
       onMouseMove={track.onMove}
       onMouseEnter={track.onEnter}
       onMouseLeave={track.onLeave}
-      className="relative w-64 sm:w-72 flex-shrink-0 border border-white/6 bg-[#0d0d0d] overflow-hidden transition-colors duration-300"
+      className="relative w-[min(18rem,80vw)] sm:w-72 flex-shrink-0 border border-[var(--border)] bg-[var(--surface)] overflow-hidden transition-colors duration-300"
       style={{
-        borderColor: track.hovered ? `${group.accent}40` : undefined,
-        boxShadow: track.hovered ? `0 8px 40px ${group.accent}15, 0 2px 8px rgba(0,0,0,0.4)` : undefined,
+        borderColor: track.hovered ? withAlpha(accent, 0.25) : undefined,
+        boxShadow: track.hovered ? `0 8px 40px ${withAlpha(accent, 0.08)}, var(--shadow-card)` : undefined,
         transform: `perspective(800px) rotateX(${track.hovered ? (track.mouse.y - 0.5) * -3 : 0}deg) rotateY(${track.hovered ? (track.mouse.x - 0.5) * 3 : 0}deg)`,
         transition: track.hovered ? "transform 0.12s ease, border-color 0.3s, box-shadow 0.3s" : "transform 0.5s ease, border-color 0.3s, box-shadow 0.3s",
       }}
     >
       {/* Cursor glow */}
-      <CursorGlow mouse={track.mouse} hovered={track.hovered} accent={group.accent} size={350} />
+      <CursorGlow mouse={track.mouse} hovered={track.hovered} accent={accent} size={350} />
       {/* Top accent line */}
       <div className="absolute top-0 left-0 right-0 h-px transition-opacity duration-300"
-        style={{ background: `linear-gradient(to right, transparent, ${group.accent}80, transparent)`, opacity: track.hovered ? 1 : 0 }} />
+        style={{ background: `linear-gradient(to right, transparent, ${withAlpha(accent, 0.5)}, transparent)`, opacity: track.hovered ? 1 : 0 }} />
 
       <div className="relative z-10 p-5 sm:p-6">
         <div className="flex items-center gap-2.5 mb-5">
-          <group.Icon className="w-4 h-4 flex-shrink-0" style={{ color: group.accent }} />
-          <h3 className="font-['Syne'] font-extrabold text-xs text-white uppercase tracking-wide">{group.title}</h3>
+          <group.Icon className="w-4 h-4 flex-shrink-0" style={{ color: accent }} />
+          <h3 className="font-['Syne'] font-extrabold text-xs text-[var(--fg)] uppercase tracking-wide">{group.title}</h3>
         </div>
         <div className="space-y-2">
           {group.skills.map((skill, si) => (
-            <div key={si} className="flex items-center gap-2">
+            <div key={si} className="flex items-center gap-2 min-w-0">
               <div className="w-1 h-1 flex-shrink-0 transition-colors duration-200"
-                style={{ backgroundColor: track.hovered ? group.accent : "rgba(255,255,255,0.15)" }} />
-              <span className="font-['DM_Mono'] text-xs text-[#555] transition-colors duration-200"
-                style={{ color: track.hovered ? "#aaa" : undefined }}>{skill}</span>
+                style={{ backgroundColor: track.hovered ? accent : "var(--fg-faint)" }} />
+              <span className="font-['DM_Mono'] text-xs text-[var(--fg-muted)] transition-colors duration-200 break-words"
+                style={{ color: track.hovered ? "var(--fg-secondary)" : undefined }}>{skill}</span>
             </div>
           ))}
         </div>
@@ -1052,25 +1172,32 @@ function SkillCard({ group }: { group: typeof SKILL_GROUPS[0] }) {
 ═══════════════════════════════════════════════════════════════════ */
 const TIMELINE = [
   {
-    date: "2025 – Present",
-    title: "Founder / Lead Architect",
-    org: "Vertex Solutions",
-    description: "End-to-end software delivery, AI-integrated product development, ultra-minimalist corporate branding and design systems.",
-    tags: ["React", "Flutter", "Python", "ML", "n8n"],
+    date: "Aug 2026 – Present",
+    title: "Full Stack Developer",
+    org: "Bahria University",
+    description: "Collaborating directly with the Head of Department to design, engineer, and deploy a comprehensive, scalable HR management system for university administration.",
+    tags: ["Full Stack", "HR Systems", "Scalable Architecture"],
   },
   {
-    date: "2023 – Present",
-    title: "BS Computer Science",
-    org: "Bahria University Islamabad",
-    description: "6th Semester, specializing in Data Science and Machine Learning with a project-driven learning approach.",
-    tags: ["Data Science", "ML", "Engineering"],
+    date: "Sep 2025 – Present",
+    title: "Founder & CEO",
+    org: "VERTEX/studio",
+    description: "Founded a digital tech startup delivering scalable, custom web and mobile solutions for B2B clients. Managing end-to-end SDLC and Apple App Store releases.",
+    tags: ["Startup", "Web", "Mobile", "App Store"],
   },
   {
-    date: "2025 – Present",
-    title: "Member",
-    org: "Team WorthAWhile",
-    description: "Spearheaded community service outreach, organizing and managing large-scale events including food and clothing drives.",
-    tags: ["Leadership", "Community"],
+    date: "Jul 2026 – Sep 2026",
+    title: "Full Stack AI Developer Intern",
+    org: "Finova Solutions / National Incubation Center",
+    description: "Engineered real-time AI conversational pipelines and multi-tenant B2B client dashboards. Optimized backend latency across STT/TTS and resolved Voice Activity Detection (VAD) edge cases.",
+    tags: ["AI Voice", "STT/TTS", "VAD", "Dashboards"],
+  },
+  {
+    date: "2026",
+    title: "AI Developer Intern",
+    org: "Awaz Labs (Finova Solutions)",
+    description: "Participated in an AI development internship focused on the optimization and implementation of advanced conversational AI tools.",
+    tags: ["Conversational AI", "Optimization", "Internship"],
   },
 ];
 
@@ -1081,12 +1208,12 @@ function ExperienceSection() {
   return (
     <section id="experience" ref={ref} className="py-20 sm:py-32 px-5 sm:px-8 md:px-16 lg:px-24">
       <div className="max-w-6xl mx-auto">
-        <div className="font-['Space_Mono'] text-xs text-[#4AFFD4] uppercase tracking-widest flex items-center gap-3 mb-12 sm:mb-16">
-          <span>05.</span><span>Experience</span><div className="flex-1 h-px bg-white/5" />
+        <div className="font-['Space_Mono'] text-xs text-[var(--accent)] uppercase tracking-widest flex items-center gap-3 mb-12 sm:mb-16">
+          <span>05.</span><span>Experience</span><div className="flex-1 h-px bg-[var(--grid-line)]" />
         </div>
 
         <div className="relative pl-6 sm:pl-10">
-          <div className="absolute left-0 top-2 bottom-2 w-px bg-gradient-to-b from-[#4AFFD4] via-[#7B61FF]/50 to-transparent" />
+          <div className="absolute left-0 top-2 bottom-2 w-px bg-gradient-to-b from-[var(--accent)] via-[var(--accent-2)]/50 to-transparent" />
 
           <div className="space-y-px">
             {TIMELINE.map((item, index) => (
@@ -1110,37 +1237,37 @@ function ExperienceCard({ item, index, isInView }: { item: typeof TIMELINE[0]; i
       className="relative group mb-px"
     >
       {/* Timeline dot */}
-      <div className="absolute left-[-1.55rem] sm:left-[-2.6rem] top-5 w-2.5 h-2.5 border-2 border-[#4AFFD4] bg-[#090909] group-hover:bg-[#4AFFD4] transition-colors" />
+      <div className="absolute left-[-1.55rem] sm:left-[-2.6rem] top-5 w-2.5 h-2.5 border-2 border-[var(--accent)] bg-[var(--bg)] group-hover:bg-[var(--accent-fill)] transition-colors" />
 
       <div
         ref={track.ref}
         onMouseMove={track.onMove}
         onMouseEnter={track.onEnter}
         onMouseLeave={track.onLeave}
-        className="relative border border-white/6 bg-[#0d0d0d] overflow-hidden"
+        className="relative border border-[var(--border)] bg-[var(--surface)] overflow-hidden"
         style={{
           transform: track.hovered ? "scale(1.01)" : "scale(1)",
-          boxShadow: track.hovered ? "0 12px 40px rgba(0,0,0,0.4), 0 0 30px rgba(74,255,212,0.07)" : "none",
+          boxShadow: track.hovered ? "var(--shadow-hover)" : "none",
           transition: "transform 0.3s ease, box-shadow 0.3s ease",
         }}
       >
-        <CursorGlow mouse={track.mouse} hovered={track.hovered} accent="#4AFFD4" size={400} />
+        <CursorGlow mouse={track.mouse} hovered={track.hovered} accent="var(--accent)" size={400} />
         {/* Hover accent border */}
         <div className="absolute top-0 left-0 right-0 h-px transition-opacity duration-300"
-          style={{ background: "linear-gradient(to right, transparent, rgba(74,255,212,0.6), transparent)", opacity: track.hovered ? 1 : 0 }} />
+          style={{ background: "linear-gradient(to right, transparent, color-mix(in srgb, var(--accent) 60%, transparent), transparent)", opacity: track.hovered ? 1 : 0 }} />
 
         <div className="relative z-10 p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 mb-2 sm:mb-3">
             <div>
-              <h3 className="font-['Syne'] font-extrabold text-base sm:text-lg text-white">{item.title}</h3>
-              <div className="font-['DM_Mono'] text-xs sm:text-sm text-[#4AFFD4] mt-0.5">{item.org}</div>
+              <h3 className="font-['Syne'] font-extrabold text-base sm:text-lg text-[var(--fg)]">{item.title}</h3>
+              <div className="font-['DM_Mono'] text-xs sm:text-sm text-[var(--accent)] mt-0.5">{item.org}</div>
             </div>
-            <div className="font-['Space_Mono'] text-[10px] sm:text-xs text-[#444] sm:text-right flex-shrink-0">{item.date}</div>
+            <div className="font-['Space_Mono'] text-[10px] sm:text-xs text-[var(--fg-subtle)] sm:text-right flex-shrink-0">{item.date}</div>
           </div>
-          <p className="font-['DM_Mono'] text-xs sm:text-sm text-[#555] leading-5 sm:leading-6 mb-4">{item.description}</p>
+          <p className="font-['DM_Mono'] text-xs sm:text-sm text-[var(--fg-muted)] leading-5 sm:leading-6 mb-4">{item.description}</p>
           <div className="flex flex-wrap gap-2">
             {item.tags.map((tag, i) => (
-              <span key={i} className="px-2 py-0.5 border border-white/6 font-['Space_Mono'] text-[9px] sm:text-[10px] text-[#444] uppercase tracking-wider">{tag}</span>
+              <span key={i} className="px-2 py-0.5 border border-[var(--border)] font-['Space_Mono'] text-[9px] sm:text-[10px] text-[var(--fg-subtle)] uppercase tracking-wider">{tag}</span>
             ))}
           </div>
         </div>
@@ -1180,18 +1307,18 @@ function ContactSection() {
   return (
     <section id="contact" className="py-20 sm:py-32 px-5 sm:px-8 md:px-16 lg:px-24">
       <div className="max-w-7xl mx-auto">
-        <div className="font-['Space_Mono'] text-xs text-[#4AFFD4] uppercase tracking-widest flex items-center gap-3 mb-10 sm:mb-12">
-          <span>06.</span><span>Get In Touch</span><div className="flex-1 h-px bg-white/5" />
+        <div className="font-['Space_Mono'] text-xs text-[var(--accent)] uppercase tracking-widest flex items-center gap-3 mb-10 sm:mb-12">
+          <span>06.</span><span>Get In Touch</span><div className="flex-1 h-px bg-[var(--grid-line)]" />
         </div>
 
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
           className="space-y-10 sm:space-y-12">
           <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 xl:gap-16 items-start">
             <div className="space-y-6 sm:space-y-8 pr-0 xl:pr-8">
-              <h2 className="font-['Syne'] font-extrabold text-3xl sm:text-4xl md:text-5xl text-white leading-tight">
+              <h2 className="font-['Syne'] font-extrabold text-3xl sm:text-4xl md:text-5xl text-[var(--fg)] leading-tight">
                 {"Let's build\nsomething."}
               </h2>
-              <p className="font-['DM_Mono'] text-xs sm:text-sm text-[#555] leading-6 max-w-sm">
+              <p className="font-['DM_Mono'] text-xs sm:text-sm text-[var(--fg-muted)] leading-6 max-w-sm">
                 Open to internships, freelance projects, and meaningful collaborations. If you have something in mind, reach out.
               </p>
             </div>
@@ -1202,41 +1329,41 @@ function ContactSection() {
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
               className="relative lg:justify-self-end w-full max-w-[460px] xl:max-w-[540px]"
             >
-              <div className="absolute inset-0 translate-y-3 bg-[#4AFFD4]/8 blur-xl" />
-              <GradientBorder from="#4AFFD4" via="#7B61FF" to="#7B61FF00">
+              <div className="absolute inset-0 translate-y-3 bg-[var(--accent-fill)]/10 blur-xl" />
+              <GradientBorder from="#4AFFD4" via="#7B61FF" to="transparent">
                 <div className="relative overflow-hidden"
-                  style={{ background: "radial-gradient(ellipse at top right, rgba(74,255,212,0.05) 0%, transparent 60%), radial-gradient(ellipse at bottom left, rgba(123,97,255,0.05) 0%, transparent 60%), #0d0d0d" }}>
-                  <div className="absolute inset-0 opacity-20"
-                    style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
+                  style={{ background: "radial-gradient(ellipse at top right, var(--terminal-rad-a) 0%, transparent 60%), radial-gradient(ellipse at bottom left, var(--terminal-rad-b) 0%, transparent 60%), var(--surface)" }}>
+                  <div className="absolute inset-0 opacity-30"
+                    style={{ backgroundImage: "radial-gradient(circle, var(--terminal-dot-grid) 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
 
-                  <div className="relative flex items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-white/6">
+                  <div className="relative flex items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[var(--border)]">
                     <div className="flex gap-1.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#FF6B6B]/50" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#FFD166]/50" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#4AFFD4]/50" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-3)]/50" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-4)]/50" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-fill)]/50" />
                     </div>
-                    <span className="font-['DM_Mono'] text-[10px] text-[#333] ml-2">terminal</span>
+                    <span className="font-['DM_Mono'] text-[10px] text-[var(--fg-faint)] ml-2">terminal</span>
                   </div>
                   <div className="relative p-5 sm:p-6 xl:p-7 font-['DM_Mono'] text-xs sm:text-sm space-y-2 leading-6">
                     <div className="flex items-center gap-2">
-                      <span className="text-[#7B61FF]">➜</span>
-                      <span className="text-[#4AFFD4]">hamza.</span>
+                      <span className="text-[var(--accent-2)]">➜</span>
+                      <span className="text-[var(--accent)]">hamza.</span>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                      <span className="text-[#fff]">status</span>
-                      <span className="text-[#666]">:</span>
-                      <span className="text-[#FFB36B] break-all">open to internships & collaborations</span>
+                      <span className="text-[var(--code-key)]">status</span>
+                      <span className="text-[var(--code-punct)]">:</span>
+                      <span className="text-[var(--accent-code)] break-all">open to internships & collaborations</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[#fff]">location</span>
-                      <span className="text-[#666]">:</span>
-                      <span className="text-[#FFB36B]">Islamabad, PK</span>
+                      <span className="text-[var(--code-key)]">location</span>
+                      <span className="text-[var(--code-punct)]">:</span>
+                      <span className="text-[var(--accent-code)]">Islamabad, PK</span>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                      <span className="text-[#fff]">email</span>
-                      <span className="text-[#666]">:</span>
-                      <span className="text-[#FFB36B]">{CONTACT_EMAIL}</span>
-                      <span className={`inline-block w-1.5 sm:w-2 h-3.5 sm:h-4 bg-[#4AFFD4] flex-shrink-0 transition-opacity ${blink ? "opacity-100" : "opacity-0"}`} />
+                      <span className="text-[var(--code-key)]">email</span>
+                      <span className="text-[var(--code-punct)]">:</span>
+                      <span className="text-[var(--accent-code)]">{CONTACT_EMAIL}</span>
+                      <span className={`inline-block w-1.5 sm:w-2 h-3.5 sm:h-4 bg-[var(--accent-fill)] flex-shrink-0 transition-opacity ${blink ? "opacity-100" : "opacity-0"}`} />
                     </div>
                   </div>
                 </div>
@@ -1246,34 +1373,38 @@ function ContactSection() {
 
           {/* Social row */}
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-white/6 text-[#444] hover:text-[#4AFFD4] hover:border-[#4AFFD4]/30 hover:bg-[#4AFFD4]/5 transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
               <Github className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>GitHub</span>
             </a>
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-white/6 text-[#444] hover:text-[#4AFFD4] hover:border-[#4AFFD4]/30 hover:bg-[#4AFFD4]/5 transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
               <Linkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>LinkedIn</span>
             </a>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center gap-2 px-4 py-3 border border-white/6 text-[#444] hover:text-[#4AFFD4] hover:border-[#4AFFD4]/30 hover:bg-[#4AFFD4]/5 transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
+            <a href={VERTEX_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
+              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>VERTEX/studio</span>
+            </a>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
               <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Email</span>
             </a>
             <div ref={phoneMenuRef} className="relative">
-              <button type="button" onClick={() => setPhoneMenuOpen((value) => !value)} className="flex items-center gap-2 px-4 py-3 border border-white/6 text-[#444] hover:text-[#4AFFD4] hover:border-[#4AFFD4]/30 hover:bg-[#4AFFD4]/5 transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
+              <button type="button" onClick={() => setPhoneMenuOpen((value) => !value)} className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
                 <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>Phone Number</span>
               </button>
               {phoneMenuOpen && (
-                <div className="absolute left-1/2 bottom-[calc(100%+0.75rem)] -translate-x-1/2 w-56 border border-white/8 bg-[#0d0d0d]/95 backdrop-blur-xl shadow-[0_18px_60px_rgba(0,0,0,0.55)] z-20">
-                  <button type="button" onClick={copyPhoneNumber} className="w-full flex items-center gap-2 px-4 py-3 text-left text-[#bbb] hover:text-[#4AFFD4] hover:bg-[#4AFFD4]/5 transition-colors font-['DM_Mono'] text-[11px] border-b border-white/6">
+                <div className="absolute left-1/2 bottom-[calc(100%+0.75rem)] -translate-x-1/2 w-56 border border-[var(--border-strong)] bg-[var(--surface-glass)] backdrop-blur-xl shadow-[0_18px_60px_rgba(0,0,0,0.55)] z-20">
+                  <button type="button" onClick={copyPhoneNumber} className="w-full flex items-center gap-2 px-4 py-3 text-left text-[var(--fg-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft-bg)] transition-colors font-['DM_Mono'] text-[11px] border-b border-[var(--border)]">
                     <Copy className="w-3.5 h-3.5" />
                     <span>Copy Number</span>
                   </button>
-                  <a href={`tel:${PHONE_NUMBER.replace(/\s/g, "")}`} className="w-full flex items-center gap-2 px-4 py-3 text-[#bbb] hover:text-[#4AFFD4] hover:bg-[#4AFFD4]/5 transition-colors font-['DM_Mono'] text-[11px] border-b border-white/6">
+                  <a href={`tel:${PHONE_NUMBER.replace(/\s/g, "")}`} className="w-full flex items-center gap-2 px-4 py-3 text-[var(--fg-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft-bg)] transition-colors font-['DM_Mono'] text-[11px] border-b border-[var(--border)]">
                     <PhoneCall className="w-3.5 h-3.5" />
                     <span>Make a Phone Call</span>
                   </a>
-                  <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-2 px-4 py-3 text-[#bbb] hover:text-[#4AFFD4] hover:bg-[#4AFFD4]/5 transition-colors font-['DM_Mono'] text-[11px]">
+                  <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-2 px-4 py-3 text-[var(--fg-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft-bg)] transition-colors font-['DM_Mono'] text-[11px]">
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>Drop a WhatsApp Message</span>
                   </a>
@@ -1283,9 +1414,9 @@ function ContactSection() {
           </div>
         </motion.div>
 
-        <div className="mt-16 sm:mt-24 pt-6 sm:pt-8 border-t border-white/5">
-          <p className="font-['DM_Mono'] text-[10px] sm:text-xs text-[#2a2a2a] text-center">
-            © 2026 Syed Muhammad Hamza Sultan. Vertex Solutions.
+        <div className="mt-16 sm:mt-24 pt-6 sm:pt-8 border-t border-[var(--border)]">
+          <p className="font-['DM_Mono'] text-[10px] sm:text-xs text-[var(--fg-faint)] text-center">
+            © 2026 Syed Muhammad Hamza Sultan. VERTEX/studio.
           </p>
         </div>
       </div>
@@ -1304,26 +1435,26 @@ function ResumeModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }} className="absolute inset-0 bg-[#090909]/85 backdrop-blur-xl" onClick={onClose} />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }} className="absolute inset-0 bg-[var(--overlay)] backdrop-blur-xl" onClick={onClose} />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-5xl h-[88vh] overflow-hidden border border-white/10 bg-[#0d0d0d]/95 backdrop-blur-2xl shadow-[0_40px_100px_rgba(0,0,0,0.65)]"
+        className="relative z-10 w-full max-w-5xl h-[88vh] overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-glass)] backdrop-blur-2xl shadow-[0_40px_100px_rgba(0,0,0,0.65)]"
       >
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-white/8 bg-white/3">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[var(--border-strong)] bg-[var(--surface-soft)]">
           <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#FF6B6B]/60" />
-            <div className="w-2.5 h-2.5 rounded-full bg-[#FFD166]/60" />
-            <div className="w-2.5 h-2.5 rounded-full bg-[#4AFFD4]/60" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-3)]/60" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-4)]/60" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-fill)]/60" />
           </div>
-          <div className="font-['DM_Mono'] text-[10px] sm:text-xs text-[#555]">Hamza_CV.pdf</div>
-          <button type="button" onClick={onClose} className="p-2 text-[#555] hover:text-white transition-colors">
+          <div className="font-['DM_Mono'] text-[10px] sm:text-xs text-[var(--fg-muted)]">Hamza_CV.pdf</div>
+          <button type="button" onClick={onClose} className="p-2 text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="h-[calc(88vh-49px)] bg-[#090909]">
+        <div className="h-[calc(88vh-49px)] bg-[var(--bg)]">
           <iframe
             title="Resume PDF"
             src="/Hamza_CV.pdf#view=FitH"

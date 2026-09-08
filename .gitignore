@@ -36,6 +36,7 @@ Thumbs.db
 
 # PDFs and large files
 #public/Hamza_CV.pdf
+*_old.pdf
 
 # Build output
 /dist
