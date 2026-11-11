@@ -1,5 +1,5 @@
 # PORTFOLIO DATA — SYED MUHAMMAD HAMZA SULTAN
-**Version:** 1.0 | **Status:** Active | **Last Updated:** Spring 2026
+**Version:** 2.0 | **Status:** Active | **Last Updated:** Fall 2026
 
 ---
 
@@ -10,7 +10,7 @@ Name        : Syed Muhammad Hamza Sultan
 Location    : Islamabad, Pakistan (F11)
 Institution : Bahria University, Islamabad
 Degree      : BS Computer Science
-Year        : 3rd Year / 6th Semester (Spring 2026)
+Year        : Final Year / 7th Semester, Section 7B (Fall 2026)
 Track       : Data Science & Machine Learning
 ```
 

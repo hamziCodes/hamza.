@@ -19,6 +19,7 @@ import {
   X,
   Cpu,
   Globe,
+  Instagram,
   Sun,
   Moon,
 } from "lucide-react";
@@ -114,7 +115,9 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
 const CONTACT_EMAIL = "hamza05sultan@gmail.com";
 const GITHUB_URL = "https://github.com/hamziCodes";
 const LINKEDIN_URL = "https://www.linkedin.com/in/hamzasultan-dev/";
-const VERTEX_URL = "https://vertexdevstudio.tech";
+const WAVIA_URL = "https://wavia.vertexdevstudio.tech";
+const CINQ_URL = "https://cinqstudios.com";
+const INSTAGRAM_URL = "https://www.instagram.com/hamzicodes.dev/";
 const PHONE_NUMBER = "+92 320 2929511";
 const WHATSAPP_URL = "https://wa.me/923202929511";
 
@@ -124,37 +127,38 @@ const WHATSAPP_URL = "https://wa.me/923202929511";
 const FEATURED_PROJECTS: Project[] = [
   {
     number: "01",
-    title: "VERTEX/khata",
-    subtitle: "Python · RAG · AI Voice · Architecture",
-    tags: ["Python", "RAG", "AI Voice", "Architecture"],
+    title: "Wavia — Real-time Voice AI Engine",
+    subtitle: "WebSockets · VAD · STT · LLM · TTS",
+    tags: ["WebSockets", "LLMs", "STT", "TTS", "VAD"],
     pitch:
-      "An AI voice-first automated ledger agent targeting micro-retailers (BSCS Final Year Project). Formulated system architecture and domain-specific RAG design to handle nuanced voice-based accounting queries.",
-    stack: ["Python", "RAG", "AI Voice", "Architecture"],
+      "A proprietary real-time voice AI engine: VAD → streaming STT → LLM → neural TTS, under 283ms full-duplex and interruptible, in English, Urdu, Arabic and Malay. Telephony voice agents for inbound / outbound calls, appointment booking and CRM sync — with a no-code Agent Studio and a full SDK.",
+    stack: ["WebSockets", "LLMs", "STT", "TTS", "VAD"],
     metrics: [
-      { label: "Focus", value: "Voice Ledger" },
-      { label: "Domain", value: "Micro-Retail" },
-      { label: "Type", value: "FYP" },
+      { label: "Languages", value: "4" },
+      { label: "Latency", value: "<283ms" },
+      { label: "Mode", value: "Full-Duplex" },
       { label: "Status", value: "Active" },
     ],
-    pipeline: ["Voice Input", "Domain RAG", "Ledger Reasoning", "Accounting Query", "Spoken Result"],
-    accent: "#4AFFD4",
+    pipeline: ["Audio Stream", "VAD", "Streaming STT", "LLM Turn", "Neural TTS"],
+    live: "https://wavia.vertexdevstudio.tech",
+    accent: "#7B61FF",
   },
   {
     number: "02",
-    title: "Bilingual AI Voice Agent",
-    subtitle: "WebSockets · LLMs · STT · TTS · VAD",
-    tags: ["WebSockets", "LLMs", "STT", "TTS", "VAD"],
+    title: "Awaaz Khata",
+    subtitle: "Python · Voice + Document · Offline-First",
+    tags: ["Python", "Speech", "Document AI", "Offline-First"],
     pitch:
-      "A production-ready, bilingual (Minglish/Urdu) AI voice agent integrating high-speed WebSockets, LLMs, and Silero VAD for ultra-low latency, interruption-tolerant human-AI conversations.",
-    stack: ["WebSockets", "LLMs", "STT", "TTS", "VAD"],
+      "My Final Year Project (with Sameer Hassan): a voice + document ledger for Pakistani kiryana micro-retailers. Code-switched Urdu / English / Roman Urdu speech and photographed bills become verified, auditable entries — zero typing by default, one-tap confirmation, offline-first. Industrial partner: Maalik Creative Engineers.",
+    stack: ["Python", "Speech", "Document AI", "Offline-First"],
     metrics: [
-      { label: "Languages", value: "2" },
-      { label: "Latency", value: "Low" },
-      { label: "VAD", value: "Silero" },
-      { label: "Status", value: "Active" },
+      { label: "Input", value: "Voice + Bills" },
+      { label: "Languages", value: "Urdu / EN" },
+      { label: "Mode", value: "Offline-First" },
+      { label: "Type", value: "FYP" },
     ],
-    pipeline: ["Audio Stream", "Silero VAD", "STT", "LLM Turn", "TTS Reply"],
-    accent: "#7B61FF",
+    pipeline: ["Voice / Bill Photo", "Speech + Extraction", "Verification", "Ledger Entry", "Reconciliation"],
+    accent: "#4AFFD4",
   },
   {
     number: "03",
@@ -162,11 +166,11 @@ const FEATURED_PROJECTS: Project[] = [
     subtitle: "Flutter · iOS · POS · AI-Assisted Dev",
     tags: ["Flutter", "iOS", "POS", "AI-Assisted Dev"],
     pitch:
-      "A full-scale restaurant mobile application and POS ecosystem deployed to the Apple App Store for a commercial food chain.",
+      "End-to-end system for Spice Hut, a ~10-branch Canadian restaurant chain — customer app, website and POS — built Mar–May 2026 at CINQ Studios and deployed to the Apple App Store.",
     stack: ["Flutter", "iOS", "POS", "AI-Assisted Dev"],
     metrics: [
       { label: "Platform", value: "iOS" },
-      { label: "Scope", value: "App + POS" },
+      { label: "Scope", value: "App + Web + POS" },
       { label: "Type", value: "Commercial" },
       { label: "Status", value: "Completed" },
     ],
@@ -177,7 +181,7 @@ const FEATURED_PROJECTS: Project[] = [
   },
   {
     number: "04",
-    title: "Vertex Classify / Vertex IDS",
+    title: "IDS — Requirements Cleaning & Classification",
     subtitle: "Python · FastAPI · NLP · Flutter",
     tags: ["Python", "FastAPI", "NLP", "Flutter"],
     pitch:
@@ -193,6 +197,24 @@ const FEATURED_PROJECTS: Project[] = [
     accent: "#FFD166",
     github: "https://github.com/hamziCodes/IDS_PROJECT-SRS_CLASSIFICATION",
     live: "https://vertexclassifyweb.vercel.app/",
+  },
+  {
+    number: "05",
+    title: "CTXbank — Memory Bank for AI Agents",
+    subtitle: "Go · CLI · AI Agents · Local-First",
+    tags: ["Go", "CLI", "AI Agents", "Local-First"],
+    pitch:
+      "A local-first, deterministic memory bank and project lifecycle engine for AI coding agents — persistent project context that survives sessions, built in Go as an open-source CLI.",
+    stack: ["Go", "CLI", "AI Agents", "Local-First"],
+    metrics: [
+      { label: "Type", value: "Open Source" },
+      { label: "Language", value: "Go" },
+      { label: "Storage", value: "Local-First" },
+      { label: "Status", value: "Active" },
+    ],
+    pipeline: ["Project Context", "Deterministic Store", "Lifecycle State", "Agent Retrieval"],
+    accent: "#4AFFD4",
+    github: "https://github.com/hamziCodes/CTXbank",
   },
 ];
 
@@ -321,7 +343,7 @@ export default function App() {
   const [typewriterText, setTypewriterText] = useState("");
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
-  const fullText = "Full Stack AI Developer | Founder & CEO @ VERTEX/studio";
+  const fullText = "Full Stack AI Developer | CEO @ CINQ Studios | Founder @ Wavia";
 
   useEffect(() => {
     let i = 0;
@@ -511,7 +533,7 @@ function HeroSection({ typewriterText }: { typewriterText: string }) {
                 Get In Touch
               </a>
               <div className="flex items-center gap-4 pl-1 flex-wrap">
-                {[{ Icon: Github, href: GITHUB_URL }, { Icon: Linkedin, href: LINKEDIN_URL }, { Icon: Globe, href: VERTEX_URL }, { Icon: Mail, href: `mailto:${CONTACT_EMAIL}` }].map(({ Icon, href }, i) => (
+                {[{ Icon: Github, href: GITHUB_URL }, { Icon: Linkedin, href: LINKEDIN_URL }, { Icon: Instagram, href: INSTAGRAM_URL }, { Icon: Globe, href: WAVIA_URL }, { Icon: Mail, href: `mailto:${CONTACT_EMAIL}` }].map(({ Icon, href }, i) => (
                   <a key={i} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"
                     className="text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"><Icon className="w-5 h-5" /></a>
                 ))}
@@ -597,11 +619,11 @@ function FloatingTerminal() {
             <div><span className="text-[var(--accent-2)]">const </span><span className="text-[var(--accent)]">hamza</span><span className="text-[var(--code-punct)]"> = </span><span className="text-[var(--fg-secondary)]">{"{"}</span></div>
             <div className="pl-5 space-y-0.5">
               <CL k="role" v={`"Full Stack AI Developer"`} />
-              <CL k="company" v={`"Founder & CEO @ VERTEX/studio"`} />
+              <CL k="company" v={`"CEO @ CINQ Studios · Founder @ Wavia"`} />
               <CL k="university" v={`"Bahria University"`} />
               <div><span className="text-[var(--code-key)]">shipped</span><span className="text-[var(--code-punct)]">: [</span></div>
               <div className="pl-5 space-y-0.5">
-                {[`"VERTEX/khata - Voice Ledger Agent"`, `"Bilingual AI Voice Agent"`, `"Spice Hut - App Store Ecosystem"`].map((v, i, a) => (
+                {[`"Wavia - Real-time Voice AI Engine"`, `"Awaaz Khata - Voice + Document Ledger (FYP)"`, `"Spice Hut - App + Web + POS Ecosystem"`, `"CTXbank - Memory Bank for AI Agents"`].map((v, i, a) => (
                   <div key={i}><span className="text-[var(--accent-code)]">{v}</span>{i < a.length - 1 && <span className="text-[var(--code-punct)]">,</span>}</div>
                 ))}
               </div>
@@ -610,10 +632,10 @@ function FloatingTerminal() {
             </div>
             <div><span className="text-[var(--fg-secondary)]">{"}"}</span></div>
             <div className="pt-4 space-y-1">
-              <div><span className="text-[var(--fg-subtle)]">// </span><span className="text-[var(--accent)]/50">currently building VERTEX/studio</span></div>
+              <div><span className="text-[var(--fg-subtle)]">// </span><span className="text-[var(--accent)]/50">currently building Wavia + Awaaz Khata</span></div>
               <div className="flex items-center gap-1 flex-wrap">
                 <span className="text-[var(--fg-subtle)]">// </span>
-                <span className="text-[var(--accent)]/50">low-latency AI voice architectures</span>
+                <span className="text-[var(--accent)]/50">real-time AI voice architectures</span>
                 <span className="inline-flex items-center gap-0.5 text-[var(--accent)]/50" aria-hidden="true">
                   <motion.span animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}>.</motion.span>
                   <motion.span animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut", delay: 0.15 }}>.</motion.span>
@@ -646,7 +668,7 @@ function AboutSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
-  const learningItems = ["LLMs", "RAG Systems", "Voice AI", "STT/TTS Pipelines", "VAD", "Responsible AI"];
+  const learningItems = ["LLMs", "RAG Systems", "Voice AI", "STT/TTS Pipelines", "VAD", "Telephony Agents", "Real-time Streaming"];
 
   return (
     <section id="about" ref={ref} className="py-20 sm:py-32 px-5 sm:px-8 md:px-16 lg:px-24">
@@ -669,7 +691,10 @@ function AboutSection() {
               Innovative Full Stack AI Developer specializing in scalable web, mobile, and low-latency AI voice architectures. I build production systems that connect modern LLMs with real-world products — from bilingual conversational agents to end-to-end digital platforms.
             </p>
             <p>
-              Founder & CEO of VERTEX/studio, passionate about leveraging cutting-edge LLMs and responsible AI to build high-impact digital ecosystems for B2B clients and ambitious product ideas.
+              CEO of CINQ Studios — a digital design and custom software agency co-founded with four partners — where I lead outreach, demos and client delivery. Founder of Wavia, a real-time voice AI engine.
+            </p>
+            <p>
+              Fellow Consultant at Dev Solve, Bahria University's student consultation firm, running the CS wing's client work end to end — and a Full Stack AI Developer Intern at Finova Solutions, National Incubation Center, Islamabad.
             </p>
             <p>
               My work spans full-stack engineering, AI voice pipelines (STT/TTS/VAD), and shipping polished web and mobile experiences that move from prototype to production.
@@ -684,7 +709,7 @@ function AboutSection() {
                 <div>
                   <div className="font-['Space_Mono'] text-[10px] text-[var(--accent)] uppercase tracking-widest mb-1">Education</div>
                   <div className="font-['DM_Mono'] text-sm text-[var(--fg)]">BS Computer Science · Bahria University Islamabad</div>
-                  <div className="font-['DM_Mono'] text-xs text-[var(--fg-muted)] mt-0.5">Full Stack AI · Web, Mobile & Voice Systems</div>
+                  <div className="font-['DM_Mono'] text-xs text-[var(--fg-muted)] mt-0.5">Final Year · Data Science & ML · Full Stack AI, Web, Mobile & Voice Systems</div>
                 </div>
               </div>
             </motion.div>
@@ -964,7 +989,7 @@ interface OtherProject {
 }
 
 const OTHER_PROJECTS: OtherProject[] = [
-  { title: "Medical Practice SaaS", type: "Prototype · Research", description: "Prototype platform for clinic operations, built to validate scheduling, records, and workflow automation before production deployment.", stack: ["Prototype", "Research", "React", "Node.js", "PostgreSQL"] },
+  { title: "Food Image Classification", type: "Academic · Computer Vision", description: "CNN (ResNet50) transfer-learning system that classifies food images, with real-time predictions served through Gradio/Streamlit.", stack: ["Python", "ResNet50", "Transfer Learning", "Gradio"] },
   { title: "Compiler Construction", type: "Semester Project · Systems", description: "Compiler pipeline implementation covering lexical analysis, syntax parsing, AST generation, and backend fundamentals.", stack: ["C++", "Compiler Design", "Parsing", "x86"] },
   { title: "HCI Analysis System", type: "Semester Project · HCI", description: "Human-Computer Interaction analysis project focused on usability evaluation, interaction patterns, and design recommendations.", stack: ["HCI", "Usability", "UX Research", "Evaluation"] },
   { title: "Flappy Bird Clone", type: "Semester Project · OOP", description: "Object-Oriented Programming project with gameplay loop, collision detection, and persistent score records using SFML.", stack: ["C++", "SFML", "OOP", "Game Loop"], repo: "https://github.com/hamziCodes/Flappy-Bird-SFML_Project" },
@@ -980,7 +1005,7 @@ function OtherProjects() {
     <section ref={ref} className="py-16 sm:py-20 px-5 sm:px-8 md:px-16 lg:px-24">
       <div className="max-w-6xl mx-auto">
         <div className="font-['Space_Mono'] text-xs text-[var(--accent)] uppercase tracking-widest flex items-center gap-3 mb-10 sm:mb-12">
-          <span>03.</span><span>Other Projects</span><div className="flex-1 h-px bg-[var(--grid-line)]" />
+          <span>03.</span><span>Academic Projects</span><div className="flex-1 h-px bg-[var(--grid-line)]" />
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--grid-line)]">
           {OTHER_PROJECTS.map((project, index) => (
@@ -1058,13 +1083,13 @@ const SKILL_GROUPS = [
     title: "Languages",
     Icon: Code2,
     accent: "#4AFFD4",
-    skills: ["Python", "C++", "SQL (MySQL, PostgreSQL)", "HTML/CSS", "JavaScript", "Dart"],
+    skills: ["Python", "TypeScript", "JavaScript", "Go", "C++", "Java", "SQL (MySQL, PostgreSQL)", "Dart"],
   },
   {
     title: "AI/ML",
     Icon: Brain,
     accent: "#7B61FF",
-    skills: ["LLMs", "Prompt Engineering", "NLP", "Machine Learning", "Scikit-learn", "Pandas", "Voice Activity Detection (VAD)"],
+    skills: ["LLMs", "RAG Systems", "Prompt Engineering", "NLP", "Machine Learning", "Scikit-learn", "Pandas", "Voice Activity Detection (VAD)"],
   },
   {
     title: "Backend & Voice",
@@ -1076,7 +1101,7 @@ const SKILL_GROUPS = [
     title: "Frameworks & Cloud",
     Icon: Database,
     accent: "#FFD166",
-    skills: ["Flutter", "React Native", "React", "Streamlit", "Supabase", "Firebase", "AWS", "Docker", "Vercel", "Render", "n8n"],
+    skills: ["Flutter", "React", "Tailwind CSS", "Streamlit", "Supabase", "Firebase", "Docker", "Vercel", "n8n", "PlantUML"],
   },
 ];
 
@@ -1172,32 +1197,32 @@ function SkillCard({ group }: { group: typeof SKILL_GROUPS[0] }) {
 ═══════════════════════════════════════════════════════════════════ */
 const TIMELINE = [
   {
-    date: "Aug 2026 – Present",
-    title: "Full Stack Developer",
-    org: "Bahria University",
-    description: "Collaborating directly with the Head of Department to design, engineer, and deploy a comprehensive, scalable HR management system for university administration.",
-    tags: ["Full Stack", "HR Systems", "Scalable Architecture"],
+    date: "Sep 2025 – Present",
+    title: "CEO",
+    org: "CINQ Studios",
+    description: "CEO of a five-founder digital design and custom software agency. I lead outreach, demos, closing and client onboarding — including the Spice Hut ecosystem for a ~10-branch Canadian restaurant chain.",
+    tags: ["Agency", "Client Delivery", "Web", "Mobile"],
   },
   {
     date: "Sep 2025 – Present",
-    title: "Founder & CEO",
-    org: "VERTEX/studio",
-    description: "Founded a digital tech startup delivering scalable, custom web and mobile solutions for B2B clients. Managing end-to-end SDLC and Apple App Store releases.",
-    tags: ["Startup", "Web", "Mobile", "App Store"],
+    title: "Founder",
+    org: "Wavia",
+    description: "Building a proprietary real-time voice AI engine — VAD to streaming STT to LLM to neural TTS, under 283ms full-duplex — plus the no-code Agent Studio and telephony voice agents.",
+    tags: ["Voice AI", "Real-time", "Telephony", "SDK"],
   },
   {
-    date: "Jul 2026 – Sep 2026",
+    date: "Sep 2026 – Present",
+    title: "Fellow Consultant",
+    org: "Dev Solve — Bahria Student Solve",
+    description: "Running the CS wing's client work end to end at Bahria University's student consultation firm.",
+    tags: ["Consulting", "Client Work", "CS Wing"],
+  },
+  {
+    date: "2026",
     title: "Full Stack AI Developer Intern",
     org: "Finova Solutions / National Incubation Center",
     description: "Engineered real-time AI conversational pipelines and multi-tenant B2B client dashboards. Optimized backend latency across STT/TTS and resolved Voice Activity Detection (VAD) edge cases.",
     tags: ["AI Voice", "STT/TTS", "VAD", "Dashboards"],
-  },
-  {
-    date: "2026",
-    title: "AI Developer Intern",
-    org: "Awaz Labs (Finova Solutions)",
-    description: "Participated in an AI development internship focused on the optimization and implementation of advanced conversational AI tools.",
-    tags: ["Conversational AI", "Optimization", "Internship"],
   },
 ];
 
@@ -1319,7 +1344,7 @@ function ContactSection() {
                 {"Let's build\nsomething."}
               </h2>
               <p className="font-['DM_Mono'] text-xs sm:text-sm text-[var(--fg-muted)] leading-6 max-w-sm">
-                Open to internships, freelance projects, and meaningful collaborations. If you have something in mind, reach out.
+                Open to contract work and select collaborations — a project through CINQ Studios, voice AI with Wavia, or something of your own. No pressure either way; if you have something in mind, reach out.
               </p>
             </div>
 
@@ -1352,7 +1377,7 @@ function ContactSection() {
                     <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                       <span className="text-[var(--code-key)]">status</span>
                       <span className="text-[var(--code-punct)]">:</span>
-                      <span className="text-[var(--accent-code)] break-all">open to internships & collaborations</span>
+                      <span className="text-[var(--accent-code)] break-all">open to contract work & collaborations</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-[var(--code-key)]">location</span>
@@ -1381,9 +1406,17 @@ function ContactSection() {
               <Linkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>LinkedIn</span>
             </a>
-            <a href={VERTEX_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
+            <a href={WAVIA_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
               <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>VERTEX/studio</span>
+              <span>Wavia</span>
+            </a>
+            <a href={CINQ_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
+              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>CINQ</span>
+            </a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
+              <Instagram className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>Instagram</span>
             </a>
             <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
               <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1416,7 +1449,10 @@ function ContactSection() {
 
         <div className="mt-16 sm:mt-24 pt-6 sm:pt-8 border-t border-[var(--border)]">
           <p className="font-['DM_Mono'] text-[10px] sm:text-xs text-[var(--fg-faint)] text-center">
-            © 2026 Syed Muhammad Hamza Sultan. VERTEX/studio.
+            © 2026 Syed Muhammad Hamza Sultan. CINQ Studios · Wavia.
+          </p>
+          <p className="font-['DM_Mono'] text-[10px] text-[var(--fg-faint)]/70 text-center mt-2">
+            Voice AI work previously under VERTEX/studio now lives on as Wavia.
           </p>
         </div>
       </div>
