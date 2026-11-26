@@ -19,7 +19,6 @@ import {
   X,
   Cpu,
   Globe,
-  Instagram,
   Sun,
   Moon,
 } from "lucide-react";
@@ -117,7 +116,6 @@ const GITHUB_URL = "https://github.com/hamziCodes";
 const LINKEDIN_URL = "https://www.linkedin.com/in/hamzasultan-dev/";
 const WAVIA_URL = "https://wavia.vertexdevstudio.tech";
 const CINQ_URL = "https://cinqstudios.com";
-const INSTAGRAM_URL = "https://www.instagram.com/hamzicodes.dev/";
 const PHONE_NUMBER = "+92 320 2929511";
 const WHATSAPP_URL = "https://wa.me/923202929511";
 
@@ -533,7 +531,7 @@ function HeroSection({ typewriterText }: { typewriterText: string }) {
                 Get In Touch
               </a>
               <div className="flex items-center gap-4 pl-1 flex-wrap">
-                {[{ Icon: Github, href: GITHUB_URL }, { Icon: Linkedin, href: LINKEDIN_URL }, { Icon: Instagram, href: INSTAGRAM_URL }, { Icon: Globe, href: WAVIA_URL }, { Icon: Mail, href: `mailto:${CONTACT_EMAIL}` }].map(({ Icon, href }, i) => (
+                {[{ Icon: Github, href: GITHUB_URL }, { Icon: Linkedin, href: LINKEDIN_URL }, { Icon: Globe, href: WAVIA_URL }, { Icon: Mail, href: `mailto:${CONTACT_EMAIL}` }].map(({ Icon, href }, i) => (
                   <a key={i} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"
                     className="text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"><Icon className="w-5 h-5" /></a>
                 ))}
@@ -1413,10 +1411,6 @@ function ContactSection() {
             <a href={CINQ_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
               <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>CINQ</span>
-            </a>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
-              <Instagram className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Instagram</span>
             </a>
             <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center gap-2 px-4 py-3 border border-[var(--border)] text-[var(--fg-subtle)] hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent-soft-bg)] transition-all font-['DM_Mono'] text-[10px] sm:text-xs">
               <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
